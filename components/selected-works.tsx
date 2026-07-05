@@ -17,66 +17,15 @@ interface Project {
     stars?: number
 }
 
-// Static map of repo name → display info (description, image, category, year)
+// Active public repos — flora-fight-frenzy and above (updated June 2026)
 const REPO_META: Record<string, Partial<Project>> = {
-    "crime-connect-fbi": {
-        id: "03",
-        title: "Crime Connect",
-        category: "Graph Intelligence",
-        year: "2025",
-        description: "Centralized criminal registry & court system with an FBI-cinematic agent-level dashboard. Real-time PageRank analysis with force-directed graph rendering for 10K+ nodes using TypeScript, D3.js, and Supabase.",
-        image: "/images/project-crimeconnect.png",
-    },
-    "HackOps": {
-        id: "04",
-        title: "HackOps",
-        category: "Cybersecurity Training",
-        year: "2025",
-        description: "Interactive CTF Security Lab — password-guessing game that simulates real-world attack scenarios. Features a terminal emulator, live hint system, and auth bypass challenges built with TypeScript and Supabase.",
-        image: "/images/project-hackops.png",
-    },
-    "VARtificial-Intelligence": {
-        id: "05",
-        title: "VARtificial",
-        category: "Machine Learning",
-        year: "2025",
-        description: "AI that makes the right call, unlike VAR. XGBoost with Elo ratings, Optuna hyper-parameter tuning, K-fold cross-validation, and a live prediction dashboard for football match outcomes.",
-        image: "/images/project-vartificial.png",
-    },
-    "smart-maps-3d": {
-        id: "06",
-        title: "Smart Maps 3D",
-        category: "GPU Geospatial Engine",
-        year: "2026",
-        description: "WebGL + deck.gl rendering engine for geospatial data at 60 FPS with orbital camera dynamics, MapLibre tile layers, custom GLSL shaders, and real-time clustering of 1M+ data points.",
-        image: "/images/project-smartmaps3d.png",
-    },
-    "intellect-emi-platform": {
-        id: "07",
-        title: "Intellect EMI Platform",
-        category: "FinTech & Analytics",
-        year: "2025",
-        description: "An EMI collection agent management platform with an analytics dashboard built using Python, SQL, and Apache Spark. Reduced manual reporting effort by ~40% for teams managing 10,000+ accounts.",
-        image: "/images/project-emiplatform.png",
-        githubUrl: "https://github.com/Flamechargerr",
-    },
-    "ecell-mes-2025": {
-        id: "08",
-        title: "E-Cell MES 2025",
-        category: "Full Stack Web",
-        year: "2025",
-        description: "Official event website for the MES 2025 Entrepreneurship Summit at MIT Manipal. Architected to support high-traffic loads and coordinate event-day digital infrastructure with zero downtime.",
-        image: "/images/tech-workspace.png",
-        githubUrl: "https://github.com/Flamechargerr",
-    },
-    "ChargerOS": {
+    "twitter_sentiment": {
         id: "01",
-        title: "ChargerOS",
-        category: "Web OS & Emulator",
-        year: "2025",
-        description: "Interactive browser desktop operating system simulation built with React and TypeScript. Features a draggable window manager, a virtual Unix-style filesystem with local persistence, a terminal emulator, and 59 built-in apps.",
-        image: "/images/project-chargeros-original.png",
-        githubUrl: "https://github.com/Flamechargerr/ChargerOS",
+        title: "Twitter Sentiment",
+        category: "NLP & Big Data",
+        year: "2026",
+        description: "Real-time Twitter sentiment analysis pipeline leveraging NLP models to classify public opinion and surface trending emotional signals. Built with Python and distributed computing tools.",
+        image: "/images/project-twitter_sentiment.png",
     },
     "MedRAG": {
         id: "02",
@@ -87,28 +36,108 @@ const REPO_META: Record<string, Partial<Project>> = {
         image: "/images/project-medrag.png",
         githubUrl: "https://github.com/Flamechargerr/MedRAG",
     },
+    "ChargerOS": {
+        id: "03",
+        title: "ChargerOS",
+        category: "Web OS & Emulator",
+        year: "2026",
+        description: "Interactive browser desktop operating system simulation built with React and TypeScript. Features a draggable window manager, a virtual Unix-style filesystem with local persistence, a terminal emulator, and 59 built-in apps.",
+        image: "/images/project-chargeros-original.png",
+        githubUrl: "https://github.com/Flamechargerr/ChargerOS",
+    },
+    "VARtificial-Intelligence": {
+        id: "04",
+        title: "VARtificial",
+        category: "Machine Learning",
+        year: "2025",
+        description: "AI that makes the right call, unlike VAR. XGBoost with Elo ratings, Optuna hyper-parameter tuning, K-fold cross-validation, and a live prediction dashboard for football match outcomes.",
+        image: "/images/project-vartificial.png",
+    },
+    "InternMailer": {
+        id: "05",
+        title: "InternMailer",
+        category: "AI Job Automation",
+        year: "2025",
+        description: "AI job-application automation with autonomous job discovery, AI resume tailoring, and mass-application orchestration for data-science and ML internships. Landed an internship at Intellect Design Arena.",
+        image: "/images/project-InternMailer.png",
+        githubUrl: "https://github.com/Flamechargerr/InternMailer",
+    },
+    "ashbury-house": {
+        id: "06",
+        title: "Ashbury House",
+        category: "Full Stack Web",
+        year: "2026",
+        description: "A full-stack property-management and hospitality platform with booking workflows, real-time availability, and guest-experience features.",
+        image: "/images/project-ashbury-house.png",
+    },
+    "ai-finance-team-pai": {
+        id: "07",
+        title: "AI Finance Team",
+        category: "Multi-Agent AI",
+        year: "2026",
+        description: "A multi-agent AI finance team with autonomous research, analysis, and reporting agents powering intelligent investment workflows.",
+        image: "/images/project-ai-finance-team-pai.png",
+    },
+    "IndexForge": {
+        id: "08",
+        title: "IndexForge",
+        category: "Data Systems",
+        year: "2026",
+        description: "A data indexing and search-infrastructure toolkit for building high-performance querying systems over large structured datasets.",
+        image: "/images/project-IndexForge.png",
+    },
+    "crime-connect-fbi": {
+        id: "09",
+        title: "Crime Connect",
+        category: "Graph Intelligence",
+        year: "2025",
+        description: "Centralized criminal registry & court system with an FBI-cinematic agent-level dashboard. Real-time PageRank analysis with force-directed graph rendering for 10K+ nodes using TypeScript, D3.js, and Supabase.",
+        image: "/images/project-crimeconnect.png",
+    },
+    "HackOps": {
+        id: "10",
+        title: "HackOps",
+        category: "Cybersecurity Training",
+        year: "2025",
+        description: "Interactive CTF Security Lab — password-guessing game that simulates real-world attack scenarios. Features a terminal emulator, live hint system, and auth bypass challenges built with TypeScript and Supabase.",
+        image: "/images/project-hackops.png",
+    },
+    "smart-maps-3d": {
+        id: "11",
+        title: "Smart Maps 3D",
+        category: "GPU Geospatial Engine",
+        year: "2026",
+        description: "WebGL + deck.gl rendering engine for geospatial data at 60 FPS with orbital camera dynamics, MapLibre tile layers, custom GLSL shaders, and real-time clustering of 1M+ data points.",
+        image: "/images/project-smartmaps3d.png",
+    },
+    "flora-fight-frenzy": {
+        id: "12",
+        title: "Flora Fight Frenzy",
+        category: "Game Dev",
+        year: "2025",
+        description: "An action-packed web game inspired by Plants vs. Zombies. Strategize with unique plants to defend against waves of invading creatures. Built with Java.",
+        image: "/images/project-flora-fight-frenzy.png",
+    },
 }
 
-const FEATURED_SLUGS = ["ChargerOS", "MedRAG", "crime-connect-fbi", "HackOps", "VARtificial-Intelligence", "smart-maps-3d", "intellect-emi-platform", "ecell-mes-2025"]
+const FEATURED_SLUGS = [
+    "twitter_sentiment", "MedRAG", "ChargerOS", "VARtificial-Intelligence",
+    "InternMailer", "ashbury-house", "ai-finance-team-pai", "IndexForge",
+    "crime-connect-fbi", "HackOps", "smart-maps-3d", "flora-fight-frenzy"
+]
 
 import { ZoomParallax } from "./zoom-parallax"
 
-const PARALLAX_IMAGES = [
-    { src: "/images/project-chargeros-original.png", alt: "ChargerOS Desktop" },
-    { src: "/images/project-medrag.png", alt: "MedRAG Clinical AI" },
-    { src: "/images/project-crimeconnect.png", alt: "Crime Connect" },
-    { src: "/images/project-hackops.png", alt: "HackOps Platform" },
-    { src: "/images/project-vartificial.png", alt: "VARtificial Match Outcomes" },
-    { src: "/images/project-smartmaps3d.png", alt: "Smart Maps 3D" },
-    { src: "/images/project-emiplatform.png", alt: "Intellect EMI Dashboard" },
-]
+const PARALLAX_IMAGES = FEATURED_SLUGS.map(slug => ({
+    src: REPO_META[slug]?.image ?? "/images/tech-workspace.png",
+    alt: REPO_META[slug]?.title ?? slug,
+}))
 
 export default function SelectedWorks() {
     const containerRef = useRef<HTMLDivElement>(null)
     const [projects, setProjects] = useState<Project[]>(
-        // Optimistic static data so the page renders immediately
         FEATURED_SLUGS.map((slug, i) => ({
-            id: REPO_META[slug]?.id ?? `0${i + 1}`,
+            id: REPO_META[slug]?.id ?? `${i + 1}`.padStart(2, '0'),
             title: REPO_META[slug]?.title ?? slug,
             category: REPO_META[slug]?.category ?? "Project",
             year: REPO_META[slug]?.year ?? "2025",
@@ -153,12 +182,12 @@ export default function SelectedWorks() {
     useEffect(() => {
         fetch("/api/github-stats")
             .then(r => r.json())
-            .then((data: { featuredRepos?: any[] }) => {
-                if (!data.featuredRepos?.length) return
+            .then((data: { allRepos?: any[] }) => {
+                if (!data.allRepos?.length) return
                 setProjects(prev =>
                     prev.map(p => {
                         const repoName = p.githubUrl.split("/").pop()
-                        const live = data.featuredRepos?.find((r: any) => r.name === repoName)
+                        const live = data.allRepos?.find((r: any) => r.name === repoName)
                         if (!live) return p
                         return {
                             ...p,
@@ -169,7 +198,7 @@ export default function SelectedWorks() {
                     })
                 )
             })
-            .catch(() => {}) // fail silently, static data still shown
+            .catch(() => {})
     }, [])
 
     const { scrollYProgress } = useScroll({
@@ -194,7 +223,7 @@ export default function SelectedWorks() {
                         Selected Works
                     </h2>
                     <p className="font-mono text-lorenzo-accent/80 tracking-[0.4em] uppercase text-sm mt-4">
-                        Case Studies & Architecture
+                        {projects.length} Projects — Case Studies & Architecture
                     </p>
                 </div>
                 <ZoomParallax images={PARALLAX_IMAGES} />
@@ -230,6 +259,10 @@ export default function SelectedWorks() {
                                             fill
                                             sizes="100vw"
                                             className="object-cover group-hover:scale-105 transition-transform duration-[1.5s] ease-[cubic-bezier(0.25,1,0.5,1)]"
+                                            onError={(e) => {
+                                                const img = e.target as HTMLImageElement
+                                                img.src = "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=1600&q=80"
+                                            }}
                                         />
                                     </motion.div>
 
@@ -249,10 +282,14 @@ export default function SelectedWorks() {
                                             <span className="text-xs md:text-sm font-mono text-lorenzo-accent/60">
                                                 {project.year}
                                             </span>
-                                            {/* Live star count badge */}
                                             {project.stars !== undefined && (
                                                 <span className="flex items-center gap-1 text-[10px] font-mono text-yellow-400/80 border border-yellow-400/20 px-2.5 py-0.5 rounded-full bg-black/30 backdrop-blur-sm">
                                                     ⭐ {project.stars}
+                                                </span>
+                                            )}
+                                            {project.language && (
+                                                <span className="text-[10px] font-mono text-white/50 border border-white/10 px-2 py-0.5 rounded-full bg-black/20 backdrop-blur-sm">
+                                                    {project.language}
                                                 </span>
                                             )}
                                         </div>

@@ -61,6 +61,7 @@ export default function GitHubActivity() {
     const [calendarData, setCalendarData] = useState<Activity[]>([])
     const [calendarLoading, setCalendarLoading] = useState(true)
     const [totalContributions, setTotalContributions] = useState<number>(6100)
+    const [realCommitCount, setRealCommitCount] = useState<number>(6100)
 
     useEffect(() => {
         setMounted(true)
