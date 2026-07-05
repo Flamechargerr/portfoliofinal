@@ -176,7 +176,7 @@ export default function AboutSection() {
                             {[
                                 { value: "2+", label: "YEARS", sub: "Active Experience", icon: "🚀" },
                                 { value: "8+", label: "CERTS", sub: "Meta, IBM, etc.", icon: "📜" },
-                                { value: "6,100+", label: "COMMITS", sub: "Active Contributor", icon: "💻" },
+                                { value: "570+", label: "COMMITS", sub: "Active Contributor", icon: "💻" },
                                 { value: "4+", label: "STARS", sub: "GitHub Projects", icon: "⭐" },
                             ].map((stat, i) => (
                                 <motion.div

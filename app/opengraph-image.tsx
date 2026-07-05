@@ -132,7 +132,7 @@ export default async function Image() {
                     >
                         {[
                             { value: '15+', label: 'Projects' },
-                            { value: '6,100+', label: 'Commits' },
+                            { value: '570+', label: 'Commits' },
                             { value: '8+', label: 'Certifications' },
                         ].map((stat) => (
                             <div

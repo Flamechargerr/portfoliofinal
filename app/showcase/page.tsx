@@ -30,7 +30,7 @@ const timelineItems = [
     { id: "1", year: "2023", title: "Started at MIT Manipal", description: "Began my journey in Data Science Engineering at Manipal Institute of Technology.", icon: "🎓" },
     { id: "2", year: "2024", title: "Intellect Internship", description: "Software Engineering Intern at Intellect Design Arena, building fintech solutions.", icon: "💼" },
     { id: "3", year: "2024", title: "E-Cell Web Dev Lead", description: "Led web development team for MES 2025 Summit at MIT Manipal.", icon: "🚀" },
-    { id: "4", year: "2025", title: "Open Source Contributions", description: "6,100+ commits on GitHub, contributing to various open source projects.", icon: "💻" },
+    { id: "4", year: "2025", title: "Open Source Contributions", description: "570+ commits on GitHub, contributing to various open source projects.", icon: "💻" },
     { id: "5", year: "Future", title: "World Domination 🌍", description: "Building the next big thing in AI and technology.", icon: "🔮" }
 ]
 
@@ -46,7 +46,7 @@ const skills = [
 ]
 
 const metrics = [
-    { label: "GitHub Commits", value: 6100, suffix: "+", icon: "💻" },
+    { label: "GitHub Commits", value: 570, suffix: "+", icon: "💻" },
     { label: "Projects Completed", value: 15, suffix: "+", icon: "🚀" },
     { label: "Certifications", value: 8, icon: "📜" },
     { label: "GitHub Stars", value: 75, suffix: "+", icon: "⭐" }
