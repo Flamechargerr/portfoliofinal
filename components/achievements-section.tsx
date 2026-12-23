@@ -11,11 +11,23 @@ interface Achievement {
     description: string
     type: "hackathon" | "certification" | "award" | "competition"
     position?: string
+    credentialUrl?: string
     icon: string
     gradient: string
 }
 
 const achievements: Achievement[] = [
+    {
+        id: 10,
+        title: "McKinsey.org Forward Program",
+        event: "Core Skills Level",
+        date: "Dec 2026",
+        description: "Completed a 10-week online program in structured problem solving, communication, adaptability, and resilience.",
+        type: "certification",
+        icon: "🧭",
+        gradient: "from-blue-700 to-cyan-600",
+        credentialUrl: "https://www.credly.com/badges/ac252666-6b85-4bf7-b43b-e10568e7f1d3",
+    },
     {
         id: 1,
         title: "Machine Learning",
@@ -332,6 +344,15 @@ export default function AchievementsSection() {
                                     {/* Footer */}
                                     <div className="flex items-center justify-between pt-4 border-t border-lorenzo-light/10">
                                         <span className="text-sm font-bold text-lorenzo-light/40">{achievement.date}</span>
+                                        {achievement.credentialUrl && (
+                                            <a
+                                                href={achievement.credentialUrl}
+                                                aria-label={`Verify ${achievement.title} on Credly`}
+                                                className="relative py-2 text-sm font-bold text-lorenzo-accent underline underline-offset-4 focus-visible:outline"
+                                            >
+                                                Verify on Credly
+                                            </a>
+                                        )}
                                         {achievement.position && (
                                             <motion.span
                                                 className="px-4 py-1.5 bg-lorenzo-accent/20 text-lorenzo-accent text-xs font-bold uppercase rounded-full"
