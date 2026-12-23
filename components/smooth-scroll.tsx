@@ -18,20 +18,47 @@ export default function SmoothScroll({
       touchMultiplier: 2,
     })
 
-    // Force scroll to top on init (defeats browser scroll restoration)
-    lenis.scrollTo(0, { immediate: true })
-
-    function raf(time: number) {
-      lenis.raf(time)
-      requestAnimationFrame(raf)
+    // Lazy sections above Contact change page height after the splash screen.
+    // Hold an incoming contact link in place briefly, but yield to user input.
+    let stopContactRestore = () => {}
+    if (window.location.hash === "#contact") {
+      const target = document.getElementById("contact")
+      if (target) {
+        const align = () => {
+          if (location.hash !== "#contact") return
+          const top = target.getBoundingClientRect().top
+          if (Math.abs(top - 96) > 8) target.scrollIntoView({ behavior: "instant" })
+        }
+        const observer = new ResizeObserver(align)
+        observer.observe(document.body)
+        const anchorFrame = requestAnimationFrame(align)
+        const events = ["wheel", "touchstart", "keydown", "hashchange"] as const
+        const stop = () => {
+          observer.disconnect()
+          cancelAnimationFrame(anchorFrame)
+          window.clearTimeout(timer)
+          events.forEach(event => window.removeEventListener(event, stop))
+        }
+        const timer = window.setTimeout(() => { align(); stop() }, 4000)
+        events.forEach(event => window.addEventListener(event, stop, { once: true, passive: true }))
+        stopContactRestore = stop
+      }
     }
 
-    requestAnimationFrame(raf)
+    let frame: number
+    function raf(time: number) {
+      lenis.raf(time)
+      frame = requestAnimationFrame(raf)
+    }
+
+    frame = requestAnimationFrame(raf)
 
       // Expose lenis on window so other components can reset it
       ; (window as any).__lenis = lenis
 
     return () => {
+      stopContactRestore()
+      cancelAnimationFrame(frame)
       delete (window as any).__lenis
       lenis.destroy()
     }

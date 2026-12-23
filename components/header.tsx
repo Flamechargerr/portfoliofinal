@@ -113,10 +113,6 @@ export default function Header() {
             <ResumeModal />
             <a
               href="#contact"
-              onClick={(e) => {
-                e.preventDefault()
-                document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
-              }}
               className="relative px-6 py-3 bg-lorenzo-accent text-lorenzo-dark font-bold uppercase text-xs tracking-wider hover:shadow-lg hover:shadow-lorenzo-accent/30 transition-all rounded overflow-hidden"
             >
               <Ripple className="text-lorenzo-dark" opacity={0.2} />

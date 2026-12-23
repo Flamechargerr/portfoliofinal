@@ -3,7 +3,7 @@
 import { profile } from "@/lib/portfolio"
 import { useState, useRef, useMemo } from "react"
 import { motion, useInView } from "framer-motion"
-import emailjs from "@emailjs/browser"
+import { contactDraft, contactTopics } from "@/lib/contact-delivery"
 import toast, { Toaster } from "react-hot-toast"
 
 // Email validation regex
@@ -14,6 +14,8 @@ export default function ContactForm() {
     const sectionRef = useRef<HTMLElement>(null)
     const isInView = useInView(sectionRef, { once: true, amount: 0.3 })
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [showEmailFallback, setShowEmailFallback] = useState(false)
+    const [submitted, setSubmitted] = useState(false)
     const [touched, setTouched] = useState<Record<string, boolean>>({})
     const [formData, setFormData] = useState({
         name: "",
@@ -39,7 +41,10 @@ export default function ContactForm() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        if (isSubmitting) return
         setIsSubmitting(true)
+        setSubmitted(false)
+        setShowEmailFallback(false)
 
         try {
             const response = await fetch('/api/contact', {
@@ -52,16 +57,18 @@ export default function ContactForm() {
                     email: formData.email,
                     subject: formData.subject,
                     message: formData.message,
+                    website: new FormData(e.currentTarget as HTMLFormElement).get('website'),
                 }),
             })
 
-            const data = await response.json()
-
-            if (!response.ok) {
-                throw new Error(data.error || 'Failed to send message')
+            const data = await response.json().catch(() => null)
+            if (!response.ok || data?.success !== true) {
+                setShowEmailFallback(response.status !== 400)
+                toast.error(response.status === 400 ? (data?.error || "Please check the form.") : "Message not submitted. You can still email me directly.")
+                return
             }
 
-            toast.success(data.message || "Message sent successfully! I'll get back to you soon.", {
+            toast.success(data.message || "Message submitted.", {
                 style: {
                     background: "#1b1c11",
                     color: "#c8f550",
@@ -73,10 +80,12 @@ export default function ContactForm() {
                 },
             })
 
+            setSubmitted(true)
+            setTouched({})
             setFormData({ name: "", email: "", subject: "", message: "" })
-        } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : "Failed to send message. Please try again."
-            toast.error(errorMessage, {
+        } catch {
+            setShowEmailFallback(true)
+            toast.error("Message not submitted. You can still email me directly.", {
                 style: {
                     background: "#1b1c11",
                     color: "#ff4444",
@@ -89,7 +98,7 @@ export default function ContactForm() {
     }
 
     return (
-        <section id="contact" ref={sectionRef} className="py-20 bg-transparent">
+        <section id="contact" ref={sectionRef} className="scroll-mt-24 py-20 bg-transparent">
             <Toaster position="bottom-right" />
 
             <div className="max-w-[1400px] mx-auto px-6 md:px-12">
@@ -196,19 +205,23 @@ export default function ContactForm() {
                         transition={{ duration: 0.8, delay: 0.2 }}
                     >
                         <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+                            <input type="text" name="website" hidden tabIndex={-1} autoComplete="off" />
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-lorenzo-light/50 mb-2">
+                                    <label htmlFor="contact-name" className="block text-xs font-bold uppercase tracking-wider text-lorenzo-light/50 mb-2">
                                         Your Name *
                                     </label>
                                     <input
                                         type="text"
+                                        id="contact-name"
                                         name="name"
                                         value={formData.name}
                                         onChange={handleChange}
                                         onBlur={() => handleBlur('name')}
                                         required
                                         minLength={2}
+                                        maxLength={100}
+                                        autoComplete="name"
                                         className={`w-full px-4 py-4 bg-transparent border text-lorenzo-light focus:border-lorenzo-accent focus:outline-none transition-colors placeholder:text-lorenzo-light/30 focus-ring ${touched.name && !validation.name ? 'border-red-500' : 'border-lorenzo-light/20'
                                             }`}
                                         placeholder="John Doe"
@@ -218,11 +231,12 @@ export default function ContactForm() {
                                     )}
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-lorenzo-light/50 mb-2">
+                                    <label htmlFor="contact-email" className="block text-xs font-bold uppercase tracking-wider text-lorenzo-light/50 mb-2">
                                         Email Address *
                                     </label>
                                     <input
                                         type="email"
+                                        id="contact-email"
                                         name="email"
                                         value={formData.email}
                                         onChange={handleChange}
@@ -231,6 +245,8 @@ export default function ContactForm() {
                                         className={`w-full px-4 py-4 bg-transparent border text-lorenzo-light focus:border-lorenzo-accent focus:outline-none transition-colors placeholder:text-lorenzo-light/30 focus-ring ${touched.email && !validation.email ? 'border-red-500' : 'border-lorenzo-light/20'
                                             }`}
                                         placeholder="john@example.com"
+                                        maxLength={254}
+                                        autoComplete="email"
                                         suppressHydrationWarning
                                     />
                                     {touched.email && !validation.email && (
@@ -240,11 +256,12 @@ export default function ContactForm() {
                             </div>
 
                             <div>
-                                <label className="block text-xs font-bold uppercase tracking-wider text-lorenzo-light/50 mb-2">
+                                <label htmlFor="contact-subject" className="block text-xs font-bold uppercase tracking-wider text-lorenzo-light/50 mb-2">
                                     Subject *
                                 </label>
                                 <div className="relative">
                                     <select
+                                        id="contact-subject"
                                         name="subject"
                                         value={formData.subject}
                                         onChange={handleChange}
@@ -252,13 +269,9 @@ export default function ContactForm() {
                                         className="w-full px-4 py-4 bg-lorenzo-dark border border-lorenzo-light/20 text-lorenzo-light focus:border-lorenzo-accent focus:outline-none transition-colors focus-ring appearance-none cursor-pointer pr-12"
                                     >
                                         <option value="">Select a topic...</option>
-                                        <option value="internship">Internship Opportunity</option>
-                                        <option value="fulltime">Full-time Role</option>
-                                        <option value="freelance">Freelance Project</option>
-                                        <option value="collaboration">Collaboration</option>
-                                        <option value="mentorship">Mentorship Request</option>
-                                        <option value="question">General Question</option>
-                                        <option value="other">Other</option>
+                                        {Object.entries(contactTopics).map(([value, label]) => (
+                                            <option key={value} value={value}>{label}</option>
+                                        ))}
                                     </select>
                                     {/* Custom chevron */}
                                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4">
@@ -271,7 +284,7 @@ export default function ContactForm() {
 
                             <div>
                                 <div className="flex justify-between items-center mb-2">
-                                    <label className="text-xs font-bold uppercase tracking-wider text-lorenzo-light/50">
+                                    <label htmlFor="contact-message" className="text-xs font-bold uppercase tracking-wider text-lorenzo-light/50">
                                         Message *
                                     </label>
                                     <span className={`text-xs ${formData.message.length < 10 ? 'text-lorenzo-light/30' :
@@ -281,12 +294,14 @@ export default function ContactForm() {
                                     </span>
                                 </div>
                                 <textarea
+                                    id="contact-message"
                                     name="message"
                                     value={formData.message}
                                     onChange={handleChange}
                                     onBlur={() => handleBlur('message')}
                                     required
                                     rows={6}
+                                    minLength={10}
                                     maxLength={1000}
                                     className={`w-full px-4 py-4 bg-transparent border text-lorenzo-light focus:border-lorenzo-accent focus:outline-none transition-colors resize-none placeholder:text-lorenzo-light/30 focus-ring ${touched.message && !validation.message ? 'border-red-500' : 'border-lorenzo-light/20'
                                         }`}
@@ -321,6 +336,13 @@ export default function ContactForm() {
                                     </>
                                 )}
                             </motion.button>
+                            {submitted && <p role="status" className="text-sm text-lorenzo-accent">Message submitted. Thanks for reaching out!</p>}
+                            {showEmailFallback && (
+                                <div aria-live="polite" className="text-sm text-lorenzo-light">
+                                    <p>Your message is still here. You can retry or email me directly.</p>
+                                    <a href={contactDraft(profile.email, formData)} className="mt-2 inline-block underline text-lorenzo-accent">Open an email draft</a>
+                                </div>
+                            )}
                         </form>
                     </motion.div>
                 </div>

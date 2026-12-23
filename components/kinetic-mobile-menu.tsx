@@ -43,7 +43,11 @@ export default function KineticMobileMenu({ isOpen, onClose }: KineticMobileMenu
         onClose()
         setTimeout(() => {
             const id = href.replace("#", "")
-            document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+            const target = document.getElementById(id)
+            if (!target) return
+            if (window.location.hash !== href) window.history.pushState(null, "", href)
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            target.scrollIntoView({ behavior: reduced ? "auto" : "smooth" })
         }, 400)
     }, [onClose])
 
