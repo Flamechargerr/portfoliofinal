@@ -49,14 +49,23 @@ export function ScrollProgress({ showPercentage = false, color = "#c8f550" }: Sc
 
 export function BackToTop() {
     const [isVisible, setIsVisible] = useState(false)
+    const [showcaseActive, setShowcaseActive] = useState(false)
 
     useEffect(() => {
         const handleScroll = () => {
             setIsVisible(window.scrollY > 500)
+            const bounds = document.getElementById("selected-works")?.getBoundingClientRect()
+            // Keep the floating control off the carousel's Previous button on phones.
+            setShowcaseActive(!!bounds && bounds.top <= 2 && bounds.bottom >= document.documentElement.clientHeight - 2)
         }
 
+        handleScroll()
         window.addEventListener("scroll", handleScroll, { passive: true })
-        return () => window.removeEventListener("scroll", handleScroll)
+        window.addEventListener("resize", handleScroll)
+        return () => {
+            window.removeEventListener("scroll", handleScroll)
+            window.removeEventListener("resize", handleScroll)
+        }
     }, [])
 
     const scrollToTop = () => {
@@ -66,13 +75,14 @@ export function BackToTop() {
     return (
         <motion.button
             onClick={scrollToTop}
-            className="fixed bottom-6 left-6 w-12 h-12 bg-lorenzo-accent text-lorenzo-dark flex items-center justify-center z-50 shadow-lg shadow-lorenzo-accent/30 rounded-full"
+            className={`fixed bottom-6 left-6 w-12 h-12 bg-lorenzo-accent text-lorenzo-dark flex items-center justify-center z-50 shadow-lg shadow-lorenzo-accent/30 rounded-full ${showcaseActive ? "max-md:bottom-24" : ""}`}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{
                 opacity: isVisible ? 1 : 0,
                 scale: isVisible ? 1 : 0.8,
                 pointerEvents: isVisible ? "auto" : "none"
             }}
+            tabIndex={isVisible ? 0 : -1}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             aria-label="Back to top"

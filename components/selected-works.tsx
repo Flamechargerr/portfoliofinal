@@ -1,6 +1,7 @@
 "use client"
 
-import { projectCards } from "@/lib/portfolio"
+import { featured, projectCards } from "@/lib/portfolio"
+import { projectAtScroll, scrollForProject } from "@/lib/project-navigation"
 import { useGitHub } from "@/components/github-provider"
 import React, { useRef, useEffect, useState } from "react"
 import { motion, useScroll, useTransform, useSpring } from "framer-motion"
@@ -8,15 +9,10 @@ import Image from "next/image"
 
 import { ZoomParallax } from "./zoom-parallax"
 
-const PARALLAX_IMAGES = [
-    { src: "/images/project-chargeros-original.png", alt: "ChargerOS Desktop" },
-    { src: "/images/project-medrag.png", alt: "MedRAG Clinical AI" },
-    { src: "/images/project-crimeconnect.png", alt: "Crime Connect" },
-    { src: "/images/project-hackops.png", alt: "HackOps Platform" },
-    { src: "/images/project-vartificial.png", alt: "VARtificial Match Outcomes" },
-    { src: "/images/project-smartmaps3d.png", alt: "Smart Maps 3D" },
-    { src: "/images/project-emiplatform.png", alt: "Intellect EMI Dashboard" },
-]
+const PARALLAX_IMAGES = ["ChargerOS", "MedRAG", "wordforge", "crime-connect-fbi", "VARtificial-Intelligence", "smart-maps-3d"].flatMap(slug => {
+    const project = featured.find(item => item.slug === slug)
+    return project?.image ? [{ src: project.image, alt: project.imageAlt ?? project.title }] : []
+})
 
 export default function SelectedWorks() {
     const containerRef = useRef<HTMLDivElement>(null)
@@ -28,9 +24,9 @@ export default function SelectedWorks() {
         const container = containerRef.current
         const rect = container.getBoundingClientRect()
         const absoluteTop = window.pageYOffset + rect.top
-        const slideHeight = window.innerHeight
         window.scrollTo({
-            top: absoluteTop + index * slideHeight,
+            // Match the document scroll viewport used by Framer Motion, not the mobile visual viewport.
+            top: absoluteTop + scrollForProject(index, rect.height, document.documentElement.clientHeight, projects.length),
             behavior: "smooth",
         })
     }
@@ -40,14 +36,15 @@ export default function SelectedWorks() {
             if (!containerRef.current) return
             const container = containerRef.current
             const rect = container.getBoundingClientRect()
-            const totalHeight = rect.height - window.innerHeight
-            if (totalHeight <= 0) return
-            const progress = Math.min(Math.max(-rect.top / totalHeight, 0), 1)
-            const index = Math.min(Math.floor(progress * projects.length), projects.length - 1)
-            setCurrentSlide(index)
+            setCurrentSlide(projectAtScroll(-rect.top, rect.height, document.documentElement.clientHeight, projects.length))
         }
+        handleScroll()
         window.addEventListener("scroll", handleScroll, { passive: true })
-        return () => window.removeEventListener("scroll", handleScroll)
+        window.addEventListener("resize", handleScroll)
+        return () => {
+            window.removeEventListener("scroll", handleScroll)
+            window.removeEventListener("resize", handleScroll)
+        }
     }, [projects.length])
 
     const { scrollYProgress } = useScroll({
@@ -87,7 +84,7 @@ export default function SelectedWorks() {
                 style={{ height: `${projects.length * 100}vh` }}
             >
                 {/* Sticky container */}
-                <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center bg-transparent z-10">
+                <div className="sticky top-0 h-screen w-full overflow-clip flex items-center bg-transparent z-10">
 
                     <div className="absolute top-8 left-6 md:left-12 md:top-12 z-50 pointer-events-none mix-blend-difference">
                         <p className="text-[10px] md:text-xs font-bold font-roboto uppercase tracking-[0.2em] text-lorenzo-accent mb-2">Selected Works</p>
@@ -101,15 +98,19 @@ export default function SelectedWorks() {
                                 className="relative w-screen h-screen flex-shrink-0 flex items-center justify-center p-4 md:p-8"
                             >
                                 <div className="relative w-[90vw] h-[70vh] md:w-[75vw] md:h-[75vh] rounded-3xl overflow-hidden group border border-white/15 shadow-[0_0_50px_rgba(0,0,0,0.8)] backdrop-blur-md bg-[#222415]/75">
-                                    <motion.div className="w-full h-full">
-                                        <Image
-                                            src={project.image}
-                                            alt={project.title}
-                                            fill
-                                            sizes="100vw"
-                                            className="object-cover group-hover:scale-105 transition-transform duration-[1.5s] ease-[cubic-bezier(0.25,1,0.5,1)]"
-                                        />
-                                    </motion.div>
+                                    {project.image ? (
+                                        <motion.div className="relative h-[56%] w-full md:h-full">
+                                            <Image
+                                                src={project.image}
+                                                alt={project.imageAlt ?? project.title}
+                                                fill
+                                                sizes="(max-width: 767px) 90vw, 75vw"
+                                                className="object-contain object-top md:object-cover md:object-center group-hover:scale-105 transition-transform duration-[1.5s] ease-[cubic-bezier(0.25,1,0.5,1)]"
+                                            />
+                                        </motion.div>
+                                    ) : <p className="absolute left-6 top-10 z-[1] font-mono text-xs uppercase tracking-widest text-lorenzo-accent/80 md:left-12">
+                                        {project.liveUrl ? "Event case study" : "Internal work · No public screenshot"}
+                                    </p>}
 
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-transparent pointer-events-none" />
 
@@ -136,7 +137,7 @@ export default function SelectedWorks() {
                                         </div>
 
                                         {/* Title */}
-                                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-brier leading-[0.9] tracking-tighter text-white uppercase mb-4 drop-shadow-2xl mix-blend-overlay">
+                                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-brier leading-[0.9] tracking-tighter text-white uppercase mb-4 drop-shadow-2xl md:mix-blend-overlay">
                                             {project.title}
                                         </h2>
 
@@ -158,7 +159,7 @@ export default function SelectedWorks() {
                                                 {project.liveUrl && (
                                                     <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="group relative px-3 md:px-6 py-3 overflow-hidden rounded-full bg-white/10 border border-white/20 text-white font-bold font-roboto uppercase text-xs md:text-sm tracking-widest transition-transform hover:scale-105 backdrop-blur-md">
                                                             <span className="relative z-10 flex items-center gap-2">
-                                                                Visit site ↗
+                                                                {project.caseStudy ? "Official recap ↗" : "Visit site ↗"}
                                                             </span>
                                                         </a>
                                                 )}

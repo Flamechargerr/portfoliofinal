@@ -164,7 +164,8 @@ interface Project {
     category: string
     year: string
     description: string
-    image: string
+    image?: string
+    imageAlt?: string
     githubUrl?: string
     caseStudy?: boolean
     liveUrl?: string | null
@@ -179,21 +180,24 @@ const projects: Record<string, Omit<Project, "id">> = {
         category: "Web OS & Emulator",
         year: "2025",
         description: "Interactive browser desktop operating system simulation built with React and TypeScript. Features a draggable window manager, a virtual Unix-style filesystem with local persistence, a terminal emulator and built-in apps.",
-        image: "/images/project-chargeros-original.png",
+        image: "/images/project-chargeros-apps.webp",
+        imageAlt: "ChargerOS desktop running multiple built-in apps",
     },
     "MedRAG": {
         title: "MedRAG",
         category: "Literature Research",
         year: "2025",
         description: "Research prototype that retrieves biomedical passages with FAISS, generates cited answers and evaluates sentence-level support.",
-        image: "/images/project-medrag.png",
+        image: "/images/project-medrag-retrieval.webp",
+        imageAlt: "MedRAG evidence workspace showing retrieved literature and source checks",
     },
     "wordforge": {
         title: "WordForge",
         category: "Word games and learning",
         year: "2026",
-        description: "Daily word scrambles, anagram tools and printable puzzles with progress saved in the browser.",
-        image: "/images/tech-workspace.png",
+        description: "Daily word scrambles with browser-saved progress, anagram tools, and a Classroom with free printable lessons and worksheets.",
+        image: "/images/project-wordforge-unscrambler.webp",
+        imageAlt: "WordForge unscrambler showing the results for LISTEN",
         liveUrl: "https://wordforge.in/",
     },
     "crime-connect-fbi": {
@@ -201,7 +205,8 @@ const projects: Record<string, Omit<Project, "id">> = {
         category: "Case management",
         year: "2025",
         description: "Centralized criminal registry & court system with an FBI-cinematic agent-level dashboard. Real-time PageRank analysis with force-directed graph rendering for graph data using TypeScript, D3.js, and Supabase.",
-        image: "/images/project-crimeconnect.png",
+        image: "/images/project-crimeconnect-dashboard.webp",
+        imageAlt: "Public Crime Connect demo dashboard with charts",
     },
     "HackOps": {
         title: "HackOps",
@@ -222,7 +227,8 @@ const projects: Record<string, Omit<Project, "id">> = {
         category: "Interactive Maps",
         year: "2026",
         description: "Compare walking, cycling and driving routes in Mumbai. Select a turn to see its direction and location on a 3D MapLibre map.",
-        image: "/images/project-smartmaps3d.png",
+        image: "/images/project-smartmaps-route.webp",
+        imageAlt: "Smart Maps 3D route overview and turn list in Mumbai",
     },
     "intellect-emi-platform": {
         caseStudy: true,
@@ -230,7 +236,6 @@ const projects: Record<string, Omit<Project, "id">> = {
         category: "FinTech & Analytics",
         year: "2025",
         description: background.internship.description,
-        image: "/images/project-emiplatform.png",
     },
     "ecell-mes-2025": {
         caseStudy: true,
@@ -238,7 +243,7 @@ const projects: Record<string, Omit<Project, "id">> = {
         category: "Full Stack Web",
         year: "2025",
         description: background.leadership.description,
-        image: "/images/tech-workspace.png",
+        liveUrl: "https://www.manipal.edu/news-and-events/news/manipal-entrepreneurship-summit-2025",
     },
 }
 

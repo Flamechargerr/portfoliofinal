@@ -259,7 +259,7 @@ export function ExplorationProgress() {
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="fixed bottom-6 left-6 z-40 bg-black/80 backdrop-blur-sm border border-white/10 rounded-lg p-3 hidden md:block"
+            className="pointer-events-none fixed bottom-6 left-6 z-40 bg-black/80 backdrop-blur-sm border border-white/10 rounded-lg p-3 hidden md:block"
         >
             <div className="flex items-center gap-3">
                 <div className="w-24 h-2 bg-white/10 rounded-full overflow-hidden">

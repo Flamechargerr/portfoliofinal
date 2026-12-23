@@ -43,7 +43,10 @@ test("Complete pages, owned counts, zero stars and recent order", async () => {
     const cards = profile.projectCards(result)
     assert.equal(cards.find(p => p.title === "MedRAG").stars, 0)
     assert.ok(cards.filter(p => p.caseStudy).every(p => !p.githubUrl))
-    assert.equal(cards.find(p => p.title === "WordForge").liveUrl, "https://wordforge.in/")
+    const wordforge = cards.find(p => p.title === "WordForge")
+    assert.equal(wordforge.liveUrl, "https://wordforge.in/")
+    assert.match(wordforge.description, /Classroom with free printable lessons and worksheets/)
+    assert.ok(fs.existsSync(path.join(root, "public", wordforge.image)))
     assert.equal((await data.repositories(async () => [])).stars, 0)
 })
 
@@ -147,4 +150,39 @@ test("Recent cards and language bars use public data and render the outage state
     assert.match(cards, /github.com\/Flamechargerr\/first/)
     assert.match(cards, /50% of repos/)
     assert.doesNotMatch(cards, /NaN|undefined|viewing now/)
+})
+
+test("Every Selected Works button targets the same project as its animated track", () => {
+    const { projectAtScroll, scrollForProject } = load("lib/project-navigation.ts")
+    for (const viewport of [390, 640, 731, 936, 1080]) {
+        for (const section of [9 * viewport - 260, 9 * viewport, 9 * viewport + 155.5]) {
+            for (let index = 0; index < 9; index++) {
+                const destination = scrollForProject(index, section, viewport, 9)
+                assert.equal(projectAtScroll(Math.round(destination), section, viewport, 9), index)
+                assert.ok(Math.abs(destination / (section - viewport) * 8 - index) < 1e-9)
+            }
+            assert.equal(projectAtScroll(-25, section, viewport, 9), 0)
+            assert.equal(projectAtScroll(section, section, viewport, 9), 8)
+            assert.equal(scrollForProject(-1, section, viewport, 9), 0)
+            assert.equal(scrollForProject(10, section, viewport, 9), section - viewport)
+        }
+    }
+    assert.equal(scrollForProject(0, 640, 640, 1), 0)
+    assert.equal(projectAtScroll(100, 640, 640, 9), 0)
+})
+
+
+test("Featured project visuals use real sources without illustrating internal banking work", () => {
+    const cards = profile.featured
+    for (const slug of ["ChargerOS", "MedRAG", "wordforge", "crime-connect-fbi", "smart-maps-3d"]) {
+        const project = cards.find(card => card.slug === slug)
+        assert.match(project.image, /^\/images\/project-.*\.webp$/)
+        assert.ok(fs.existsSync(path.join(root, "public", project.image)))
+        assert.ok(project.imageAlt)
+    }
+    assert.equal(cards.find(card => card.slug === "intellect-emi-platform").image, undefined)
+    const summit = cards.find(card => card.slug === "ecell-mes-2025")
+    assert.equal(summit.image, undefined)
+    assert.equal(summit.liveUrl, "https://www.manipal.edu/news-and-events/news/manipal-entrepreneurship-summit-2025")
+    assert.ok(cards.every(card => card.image !== "/images/tech-workspace.png"))
 })

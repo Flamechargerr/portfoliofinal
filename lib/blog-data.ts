@@ -24,7 +24,7 @@ const articles: Omit<BlogPost, "readTime">[] = [
         excerpt: "How I built a biomedical literature search prototype and checked how closely its answers follow the retrieved passages.",
         date: "June 1, 2026",
         category: "AI & ML",
-        image: "/images/project-medrag.png",
+        image: "/images/project-medrag-retrieval.webp",
         tags: ["Python", "FAISS", "Flask", "MedCPT", "Next.js"],
         author: {
             name: "Anamay Tripathy",
@@ -58,7 +58,7 @@ This is a research prototype. Neither metric establishes clinical accuracy or su
         excerpt: "How I engineered a complete browser-based operating system shell simulation with a draggable window manager, Unix-style virtual filesystem, persistent storage, and a suite of 59 built-in apps.",
         date: "May 1, 2026",
         category: "Systems",
-        image: "/images/project-chargeros.png",
+        image: "/images/project-chargeros-apps.webp",
         tags: ["React", "TypeScript", "Vite", "Window Manager", "Tailwind CSS"],
         author: {
             name: "Anamay Tripathy",
@@ -180,7 +180,7 @@ Check out the full repository and deployment instructions at [github.com/Flamech
         excerpt: "How I organized a case management prototype around linked records, timelines and map views.",
         date: "Apr 15, 2026",
         category: "Full Stack",
-        image: "/images/project-crimeconnect.png",
+        image: "/images/project-crimeconnect-dashboard.webp",
         tags: ["Next.js", "React", "Prisma", "Leaflet"],
         author: {
             name: "Anamay Tripathy",
@@ -372,7 +372,7 @@ This was the most challenging and rewarding project of my second year. Raw distr
         excerpt: "A Mumbai route from CSMT to the Gateway of India shows why a map needs both an overview and a close view of the next turn.",
         date: "Mar 25, 2026",
         category: "WebGL",
-        image: "/images/project-smartmaps3d.png",
+        image: "/images/project-smartmaps-route.webp",
         tags: ["MapLibre", "TypeScript", "OpenStreetMap"],
         author: {
             name: "Anamay Tripathy",
