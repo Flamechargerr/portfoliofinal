@@ -4,134 +4,6 @@ import { useState, useRef, useEffect, useCallback } from "react"
 import { motion, useInView, AnimatePresence } from "framer-motion"
 import { playSound } from "@/lib/audio"
 
-// Skill level badges
-const getSkillLevel = (value: number): { label: string; color: string; emoji: string } => {
-    if (value >= 90) return { label: "Expert", color: "#c8f550", emoji: "🏆" }
-    if (value >= 80) return { label: "Advanced", color: "#60a5fa", emoji: "⭐" }
-    if (value >= 70) return { label: "Proficient", color: "#a78bfa", emoji: "💪" }
-    if (value >= 60) return { label: "Intermediate", color: "#f59e0b", emoji: "📈" }
-    return { label: "Learning", color: "#6b7280", emoji: "🌱" }
-}
-
-// Skill categories with colors and icons
-const skillCategories = [
-    { id: "all", label: "All Skills", icon: "🎯", color: "#c8f550" },
-    { id: "frontend", label: "Frontend", icon: "🎨", color: "#60a5fa" },
-    { id: "backend", label: "Backend", icon: "⚙️", color: "#f472b6" },
-    { id: "data", label: "Data Science", icon: "📊", color: "#a78bfa" },
-    { id: "tools", label: "Tools & DevOps", icon: "🛠️", color: "#34d399" },
-]
-
-// Detailed skills data
-const skillsData = {
-    all: {
-        labels: ["Frontend", "Backend", "Data Science", "DevOps", "UI/UX", "Problem Solving"],
-        data: [90, 80, 85, 70, 75, 95],
-        descriptions: [
-            "Building beautiful, responsive user interfaces",
-            "Scalable server-side applications and APIs",
-            "ML models, data analysis, and visualization",
-            "CI/CD, cloud infrastructure, and automation",
-            "User research, prototyping, and design systems",
-            "Algorithmic thinking and optimization"
-        ],
-        subSkills: [
-            ["React", "Next.js", "TypeScript"],
-            ["Node.js", "Python", "FastAPI"],
-            ["Pandas", "TensorFlow", "SQL"],
-            ["Docker", "AWS", "Git"],
-            ["Figma", "Tailwind", "Motion"],
-            ["DSA", "System Design", "Debugging"]
-        ],
-        experience: ["4 years", "3 years", "3 years", "2 years", "2 years", "5 years"]
-    },
-    frontend: {
-        labels: ["React", "Next.js", "TypeScript", "CSS/Tailwind", "Three.js", "Framer Motion"],
-        data: [95, 90, 85, 90, 60, 80],
-        descriptions: [
-            "Component architecture, hooks, state management",
-            "SSR, SSG, API routes, and full-stack apps",
-            "Type-safe code, generics, and advanced patterns",
-            "Responsive design, animations, utility-first",
-            "3D graphics, WebGL, and immersive experiences",
-            "Smooth animations and gesture interactions"
-        ],
-        subSkills: [
-            ["Hooks", "Context", "Redux"],
-            ["App Router", "RSC", "Edge"],
-            ["Generics", "Utility Types", "Zod"],
-            ["Flexbox", "Grid", "Animations"],
-            ["Shaders", "Models", "Lighting"],
-            ["Variants", "Gestures", "Layout"]
-        ],
-        experience: ["4 years", "3 years", "3 years", "4 years", "1 year", "2 years"]
-    },
-    backend: {
-        labels: ["Node.js", "Python", "FastAPI", "PostgreSQL", "MongoDB", "REST APIs"],
-        data: [85, 90, 75, 80, 85, 90],
-        descriptions: [
-            "Express, NestJS, and async programming",
-            "Flask, Django, scripting, and automation",
-            "High-performance async Python APIs",
-            "Relational DB design and optimization",
-            "Document databases and aggregations",
-            "RESTful design, authentication, and security"
-        ],
-        subSkills: [
-            ["Express", "NestJS", "Async"],
-            ["Flask", "Django", "Scripts"],
-            ["Pydantic", "Async", "Docs"],
-            ["Joins", "Indexes", "ORM"],
-            ["Aggregation", "Atlas", "Indexes"],
-            ["Auth", "Versioning", "Docs"]
-        ],
-        experience: ["3 years", "4 years", "2 years", "3 years", "3 years", "4 years"]
-    },
-    data: {
-        labels: ["Python", "Pandas", "TensorFlow", "Data Viz", "SQL", "ML Models"],
-        data: [90, 85, 70, 80, 85, 75],
-        descriptions: [
-            "Data manipulation and scientific computing",
-            "DataFrames, cleaning, and transformations",
-            "Neural networks and deep learning",
-            "Matplotlib, Plotly, and dashboards",
-            "Complex queries and data engineering",
-            "Classification, regression, clustering"
-        ],
-        subSkills: [
-            ["NumPy", "SciPy", "Jupyter"],
-            ["Cleaning", "Merging", "Analysis"],
-            ["Keras", "CNNs", "RNNs"],
-            ["Plotly", "Seaborn", "D3.js"],
-            ["CTEs", "Windows", "Optimization"],
-            ["Sklearn", "XGBoost", "Evaluation"]
-        ],
-        experience: ["4 years", "3 years", "2 years", "3 years", "4 years", "2 years"]
-    },
-    tools: {
-        labels: ["Git", "Docker", "AWS", "Linux", "VS Code", "Vercel"],
-        data: [90, 70, 65, 75, 95, 85],
-        descriptions: [
-            "Version control, branching, and collaboration",
-            "Containerization and microservices",
-            "Cloud services and serverless",
-            "CLI, scripting, and administration",
-            "Extensions, debugging, and productivity",
-            "Deployment, edge functions, and analytics"
-        ],
-        subSkills: [
-            ["Branching", "Merge", "Rebase"],
-            ["Compose", "Images", "Networks"],
-            ["EC2", "S3", "Lambda"],
-            ["Bash", "Vim", "SSH"],
-            ["Debug", "Extensions", "Tasks"],
-            ["Deploy", "Edge", "Analytics"]
-        ],
-        experience: ["5 years", "2 years", "2 years", "3 years", "4 years", "3 years"]
-    },
-}
-
-// Animated counter component
 function AnimatedCounter({ value, duration = 1.2 }: { value: number; duration?: number }) {
     const [displayValue, setDisplayValue] = useState(0)
     const [mounted, setMounted] = useState(false)
@@ -148,7 +20,7 @@ function AnimatedCounter({ value, duration = 1.2 }: { value: number; duration?: 
 
         const totalMiliseconds = duration * 1000
         const incrementTime = Math.abs(Math.floor(totalMiliseconds / end))
-        
+
         const timer = setInterval(() => {
             start += 1
             setDisplayValue(start)
@@ -164,23 +36,126 @@ function AnimatedCounter({ value, duration = 1.2 }: { value: number; duration?: 
     return <span>{displayValue}</span>
 }
 
+// Skill categories with colors and icons
+const skillCategories = [
+    { id: "all", label: "Overview", icon: "🎯", color: "#c8f550" },
+    { id: "frontend", label: "Frontend", icon: "🎨", color: "#60a5fa" },
+    { id: "backend", label: "Backend", icon: "⚙️", color: "#f472b6" },
+    { id: "data", label: "Data Science", icon: "📊", color: "#a78bfa" },
+    { id: "tools", label: "Tools & DevOps", icon: "🛠️", color: "#34d399" },
+]
+
+// Detailed skills data
+const skillsData = {
+    all: {
+        labels: ["Frontend", "Backend", "Data Science", "DevOps", "UI/UX", "Problem Solving"],
+        descriptions: [
+            "Building beautiful, responsive user interfaces",
+            "Scalable server-side applications and APIs",
+            "ML models, data analysis, and visualization",
+            "CI/CD, cloud infrastructure, and automation",
+            "User research, prototyping, and design systems",
+            "Algorithmic thinking and optimization"
+        ],
+        subSkills: [
+            ["React", "Next.js", "TypeScript"],
+            ["Node.js", "Python", "FastAPI"],
+            ["Pandas", "TensorFlow", "SQL"],
+            ["Docker", "AWS", "Git"],
+            ["Figma", "Tailwind", "Motion"],
+            ["DSA", "System Design", "Debugging"]
+        ],
+    },
+    frontend: {
+        labels: ["React", "Next.js", "TypeScript", "CSS/Tailwind", "Three.js", "Framer Motion"],
+        descriptions: [
+            "Component architecture, hooks, state management",
+            "SSR, SSG, API routes, and full-stack apps",
+            "Type-safe code, generics, and advanced patterns",
+            "Responsive design, animations, utility-first",
+            "3D graphics, WebGL, and immersive experiences",
+            "Smooth animations and gesture interactions"
+        ],
+        subSkills: [
+            ["Hooks", "Context", "Redux"],
+            ["App Router", "RSC", "Edge"],
+            ["Generics", "Utility Types", "Zod"],
+            ["Flexbox", "Grid", "Animations"],
+            ["Shaders", "Models", "Lighting"],
+            ["Variants", "Gestures", "Layout"]
+        ],
+    },
+    backend: {
+        labels: ["Node.js", "Python", "FastAPI", "PostgreSQL", "MongoDB", "REST APIs"],
+        descriptions: [
+            "Express, NestJS, and async programming",
+            "Flask, Django, scripting, and automation",
+            "High-performance async Python APIs",
+            "Relational DB design and optimization",
+            "Document databases and aggregations",
+            "RESTful design, authentication, and security"
+        ],
+        subSkills: [
+            ["Express", "NestJS", "Async"],
+            ["Flask", "Django", "Scripts"],
+            ["Pydantic", "Async", "Docs"],
+            ["Joins", "Indexes", "ORM"],
+            ["Aggregation", "Atlas", "Indexes"],
+            ["Auth", "Versioning", "Docs"]
+        ],
+    },
+    data: {
+        labels: ["Python", "Pandas", "TensorFlow", "Data Viz", "SQL", "ML Models"],
+        descriptions: [
+            "Data manipulation and scientific computing",
+            "DataFrames, cleaning, and transformations",
+            "Neural networks and deep learning",
+            "Matplotlib, Plotly, and dashboards",
+            "Complex queries and data engineering",
+            "Classification, regression, clustering"
+        ],
+        subSkills: [
+            ["NumPy", "SciPy", "Jupyter"],
+            ["Cleaning", "Merging", "Analysis"],
+            ["Keras", "CNNs", "RNNs"],
+            ["Plotly", "Seaborn", "D3.js"],
+            ["CTEs", "Windows", "Optimization"],
+            ["Sklearn", "XGBoost", "Evaluation"]
+        ],
+    },
+    tools: {
+        labels: ["Git", "Docker", "AWS", "Linux", "VS Code", "Vercel"],
+        descriptions: [
+            "Version control, branching, and collaboration",
+            "Containerization and microservices",
+            "Cloud services and serverless",
+            "CLI, scripting, and administration",
+            "Extensions, debugging, and productivity",
+            "Deployment, edge functions, and analytics"
+        ],
+        subSkills: [
+            ["Branching", "Merge", "Rebase"],
+            ["Compose", "Images", "Networks"],
+            ["EC2", "S3", "Lambda"],
+            ["Bash", "Vim", "SSH"],
+            ["Debug", "Extensions", "Tasks"],
+            ["Deploy", "Edge", "Analytics"]
+        ],
+    },
+}
+
 // Skill detail modal/panel
 function SkillDetailPanel({
     skill,
-    value,
     description,
     subSkills,
-    experience,
     onClose
 }: {
     skill: string
-    value: number
     description: string
     subSkills: string[]
-    experience: string
     onClose: () => void
 }) {
-    const level = getSkillLevel(value)
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -220,40 +195,10 @@ function SkillDetailPanel({
                     {/* Header */}
                     <div className="flex items-start gap-4 mb-6">
                         <div className="w-16 h-16 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-3xl">
-                            {level.emoji}
+                            ✦
                         </div>
                         <div className="flex-1">
                             <h4 className="text-2xl font-bold text-white">{skill}</h4>
-                            <div className="flex items-center gap-2 mt-1">
-                                <span
-                                    className="px-3 py-1 rounded-full text-xs font-bold uppercase"
-                                    style={{ backgroundColor: `${level.color}20`, color: level.color }}
-                                >
-                                    {level.label}
-                                </span>
-                                <span className="text-white/50 text-sm">{experience} experience</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Progress bar */}
-                    <div className="mb-6">
-                        <div className="flex justify-between mb-2">
-                            <span className="text-white/70 text-sm">Proficiency</span>
-                            <span className="text-[#c8f550] font-bold">
-                                <AnimatedCounter value={value} />%
-                            </span>
-                        </div>
-                        <div className="w-full h-3 bg-white/10 rounded-full overflow-hidden">
-                            <motion.div
-                                className="h-full rounded-full"
-                                style={{
-                                    background: `linear-gradient(90deg, ${level.color}, #c8f550)`
-                                }}
-                                initial={{ width: 0 }}
-                                animate={{ width: `${value}%` }}
-                                transition={{ duration: 1, ease: "easeOut" }}
-                            />
                         </div>
                     </div>
 
@@ -288,20 +233,17 @@ function SkillDetailPanel({
 // Interactive skill card
 function InteractiveSkillCard({
     skill,
-    value,
     index,
     isSelected,
     onClick,
     delay = 0,
 }: {
     skill: string
-    value: number
     index: number
     isSelected: boolean
     onClick: (e: React.MouseEvent) => void
     delay?: number
 }) {
-    const level = getSkillLevel(value)
 
     return (
         <motion.div
@@ -331,33 +273,12 @@ function InteractiveSkillCard({
             <div className="relative z-10">
                 <div className="flex justify-between items-center mb-3">
                     <div className="flex items-center gap-2.5">
-                        <span className="text-xl">{level.emoji}</span>
+                        <span className="text-xl">✦</span>
                         <span className="font-bold text-white tracking-wide">{skill}</span>
                     </div>
-                    <span className="text-[#c8f550] font-bold text-lg">
-                        <AnimatedCounter value={value} />%
-                    </span>
-                </div>
-
-                <div className="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
-                    <motion.div
-                        className="h-full rounded-full"
-                        style={{
-                            background: `linear-gradient(90deg, ${level.color}, #c8f550)`
-                        }}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${value}%` }}
-                        transition={{ duration: 1, delay: delay + 0.2 }}
-                    />
                 </div>
 
                 <div className="flex justify-between items-center mt-3">
-                    <span
-                        className="text-xs font-bold uppercase tracking-wider"
-                        style={{ color: level.color }}
-                    >
-                        {level.label}
-                    </span>
                     <span className="text-xs text-white/40 group-hover:text-[#c8f550]/80 transition-colors">
                         {isSelected ? "Click to close" : "Click for details →"}
                     </span>
@@ -443,7 +364,7 @@ export default function SkillsRadar() {
                         SYSTEMS <span className="text-[#c8f550]">ARCHITECTURE</span>
                     </h3>
                     <p className="text-lorenzo-light/50 max-w-lg mx-auto text-sm leading-relaxed">
-                        Interactive 3D Spline visualization of my development pipelines, technical nodes, and engineering architecture. Drag and rotate to explore.
+                        Drag to rotate the 3D illustration. Select a topic below to explore the tools I use.
                     </p>
                 </motion.div>
 
@@ -499,7 +420,7 @@ export default function SkillsRadar() {
                         TECHNICAL <span className="text-[#c8f550]">CORE INVENTORY</span>
                     </h4>
                     <p className="text-white/50 text-xs max-w-md mx-auto text-center leading-relaxed">
-                        Filter by expertise layers to review detailed proficiency metrics, codebases, and sub-skills. Click cards to launch deep-dive audits.
+                        Select a category, then choose a skill to see related tools and techniques.
                     </p>
                 </motion.div>
 
@@ -544,7 +465,6 @@ export default function SkillsRadar() {
                         <InteractiveSkillCard
                             key={skill}
                             skill={skill}
-                            value={currentSkills.data[i]}
                             index={i}
                             isSelected={selectedSkill === i}
                             onClick={() => handleSkillClick(i)}
@@ -558,10 +478,8 @@ export default function SkillsRadar() {
                     {selectedSkill !== null && (
                         <SkillDetailPanel
                             skill={currentSkills.labels[selectedSkill]}
-                            value={currentSkills.data[selectedSkill]}
                             description={currentSkills.descriptions[selectedSkill]}
                             subSkills={currentSkills.subSkills[selectedSkill]}
-                            experience={currentSkills.experience[selectedSkill]}
                             onClose={() => setSelectedSkill(null)}
                         />
                     )}
@@ -574,12 +492,11 @@ export default function SkillsRadar() {
                     transition={{ delay: 0.4 }}
                     className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-4"
                 >
-                    {[
-                        { label: "Technologies", value: 25, suffix: "+", icon: "💻", color: "#c8f550" },
-                        { label: "Frameworks", value: 10, suffix: "+", icon: "⚡", color: "#60a5fa" },
-                        { label: "Years Coding", value: 4, suffix: "+", icon: "⏰", color: "#a78bfa" },
-                        { label: "Avg. Proficiency", value: 82, suffix: "%", icon: "📊", color: "#34d399" },
-                    ].map((stat, i) => (
+                    {skillCategories.filter(category => category.id !== "all").map(category => ({
+                        ...category,
+                        label: category.label + " topics",
+                        value: new Set(skillsData[category.id as keyof typeof skillsData].subSkills.flat()).size,
+                    })).map((stat, i) => (
                         <motion.div
                             key={stat.label + "-" + isInView}
                             onMouseEnter={() => playSound("tick")}
@@ -601,7 +518,6 @@ export default function SkillsRadar() {
                                 <div className="text-3xl mb-3">{stat.icon}</div>
                                 <div className="text-3xl font-bold" style={{ color: stat.color }}>
                                     <AnimatedCounter value={stat.value} />
-                                    {stat.suffix}
                                 </div>
                                 <div className="text-sm text-white/50 mt-1">{stat.label}</div>
                             </div>

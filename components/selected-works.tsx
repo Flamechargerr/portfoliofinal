@@ -1,95 +1,10 @@
 "use client"
 
+import { projectCards } from "@/lib/portfolio"
+import { useGitHub } from "@/components/github-provider"
 import React, { useRef, useEffect, useState } from "react"
 import { motion, useScroll, useTransform, useSpring } from "framer-motion"
 import Image from "next/image"
-
-interface Project {
-    id: string
-    title: string
-    category: string
-    year: string
-    description: string
-    image: string
-    githubUrl: string
-    liveUrl?: string | null
-    language?: string
-    stars?: number
-}
-
-// Static map of repo name → display info (description, image, category, year)
-const REPO_META: Record<string, Partial<Project>> = {
-    "crime-connect-fbi": {
-        id: "03",
-        title: "Crime Connect",
-        category: "Graph Intelligence",
-        year: "2025",
-        description: "Centralized criminal registry & court system with an FBI-cinematic agent-level dashboard. Real-time PageRank analysis with force-directed graph rendering for 10K+ nodes using TypeScript, D3.js, and Supabase.",
-        image: "/images/project-crimeconnect.png",
-    },
-    "HackOps": {
-        id: "04",
-        title: "HackOps",
-        category: "Cybersecurity Training",
-        year: "2025",
-        description: "Interactive CTF Security Lab — password-guessing game that simulates real-world attack scenarios. Features a terminal emulator, live hint system, and auth bypass challenges built with TypeScript and Supabase.",
-        image: "/images/project-hackops.png",
-    },
-    "VARtificial-Intelligence": {
-        id: "05",
-        title: "VARtificial",
-        category: "Machine Learning",
-        year: "2025",
-        description: "AI that makes the right call, unlike VAR. XGBoost with Elo ratings, Optuna hyper-parameter tuning, K-fold cross-validation, and a live prediction dashboard for football match outcomes.",
-        image: "/images/project-vartificial.png",
-    },
-    "smart-maps-3d": {
-        id: "06",
-        title: "Smart Maps 3D",
-        category: "GPU Geospatial Engine",
-        year: "2026",
-        description: "WebGL + deck.gl rendering engine for geospatial data at 60 FPS with orbital camera dynamics, MapLibre tile layers, custom GLSL shaders, and real-time clustering of 1M+ data points.",
-        image: "/images/project-smartmaps3d.png",
-    },
-    "intellect-emi-platform": {
-        id: "07",
-        title: "Intellect EMI Platform",
-        category: "FinTech & Analytics",
-        year: "2025",
-        description: "An EMI collection agent management platform with an analytics dashboard built using Python, SQL, and Apache Spark. Reduced manual reporting effort by ~40% for teams managing 10,000+ accounts.",
-        image: "/images/project-emiplatform.png",
-        githubUrl: "https://github.com/Flamechargerr",
-    },
-    "ecell-mes-2025": {
-        id: "08",
-        title: "E-Cell MES 2025",
-        category: "Full Stack Web",
-        year: "2025",
-        description: "Official event website for the MES 2025 Entrepreneurship Summit at MIT Manipal. Architected to support high-traffic loads and coordinate event-day digital infrastructure with zero downtime.",
-        image: "/images/tech-workspace.png",
-        githubUrl: "https://github.com/Flamechargerr",
-    },
-    "ChargerOS": {
-        id: "01",
-        title: "ChargerOS",
-        category: "Web OS & Emulator",
-        year: "2025",
-        description: "Interactive browser desktop operating system simulation built with React and TypeScript. Features a draggable window manager, a virtual Unix-style filesystem with local persistence, a terminal emulator, and 59 built-in apps.",
-        image: "/images/project-chargeros-original.png",
-        githubUrl: "https://github.com/Flamechargerr/ChargerOS",
-    },
-    "MedRAG": {
-        id: "02",
-        title: "MedRAG",
-        category: "Clinical GenAI & RAG",
-        year: "2025",
-        description: "Full-stack medical RAG platform over USMLE knowledge base. Built using LangChain, FAISS, and Flask, with token-based auth, dual-LLM fallback orchestration, and real-time evaluation charts.",
-        image: "/images/project-medrag.png",
-        githubUrl: "https://github.com/Flamechargerr/MedRAG",
-    },
-}
-
-const FEATURED_SLUGS = ["ChargerOS", "MedRAG", "crime-connect-fbi", "HackOps", "VARtificial-Intelligence", "smart-maps-3d", "intellect-emi-platform", "ecell-mes-2025"]
 
 import { ZoomParallax } from "./zoom-parallax"
 
@@ -105,21 +20,7 @@ const PARALLAX_IMAGES = [
 
 export default function SelectedWorks() {
     const containerRef = useRef<HTMLDivElement>(null)
-    const [projects, setProjects] = useState<Project[]>(
-        // Optimistic static data so the page renders immediately
-        FEATURED_SLUGS.map((slug, i) => ({
-            id: REPO_META[slug]?.id ?? `0${i + 1}`,
-            title: REPO_META[slug]?.title ?? slug,
-            category: REPO_META[slug]?.category ?? "Project",
-            year: REPO_META[slug]?.year ?? "2025",
-            description: REPO_META[slug]?.description ?? "",
-            image: REPO_META[slug]?.image ?? "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=1600&q=80",
-            githubUrl: REPO_META[slug]?.githubUrl ?? `https://github.com/Flamechargerr/${slug}`,
-            liveUrl: REPO_META[slug]?.liveUrl ?? null,
-            stars: undefined,
-        }))
-    )
-
+    const projects = projectCards(useGitHub()?.stats ?? null)
     const [currentSlide, setCurrentSlide] = useState(0)
 
     const scrollToSlide = (index: number) => {
@@ -148,29 +49,6 @@ export default function SelectedWorks() {
         window.addEventListener("scroll", handleScroll, { passive: true })
         return () => window.removeEventListener("scroll", handleScroll)
     }, [projects.length])
-
-    // Hydrate star counts + live URLs from API
-    useEffect(() => {
-        fetch("/api/github-stats")
-            .then(r => r.json())
-            .then((data: { featuredRepos?: any[] }) => {
-                if (!data.featuredRepos?.length) return
-                setProjects(prev =>
-                    prev.map(p => {
-                        const repoName = p.githubUrl.split("/").pop()
-                        const live = data.featuredRepos?.find((r: any) => r.name === repoName)
-                        if (!live) return p
-                        return {
-                            ...p,
-                            stars: live.stargazers_count,
-                            liveUrl: live.homepage || null,
-                            language: live.language,
-                        }
-                    })
-                )
-            })
-            .catch(() => {}) // fail silently, static data still shown
-    }, [])
 
     const { scrollYProgress } = useScroll({
         target: containerRef,
@@ -268,25 +146,21 @@ export default function SelectedWorks() {
                                                 {project.description}
                                             </p>
 
-                                            <div className="flex items-center gap-3 shrink-0">
-                                                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-                                                    <button className="group relative px-6 py-3 overflow-hidden rounded-full bg-lorenzo-accent text-lorenzo-dark font-bold font-roboto uppercase text-xs md:text-sm tracking-widest transition-transform hover:scale-105">
+                                            <div className="flex flex-wrap items-center gap-3 shrink-0">
+                                                {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="group relative px-3 md:px-6 py-3 overflow-hidden rounded-full bg-lorenzo-accent text-lorenzo-dark font-bold font-roboto uppercase text-xs md:text-sm tracking-widest transition-transform hover:scale-105">
                                                         <span className="relative z-10 flex items-center gap-2">
                                                             View on GitHub
                                                             <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                                                             </svg>
                                                         </span>
-                                                    </button>
-                                                </a>
+                                                    </a>}
                                                 {project.liveUrl && (
-                                                    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                                                        <button className="group relative px-6 py-3 overflow-hidden rounded-full bg-white/10 border border-white/20 text-white font-bold font-roboto uppercase text-xs md:text-sm tracking-widest transition-transform hover:scale-105 backdrop-blur-md">
+                                                    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="group relative px-3 md:px-6 py-3 overflow-hidden rounded-full bg-white/10 border border-white/20 text-white font-bold font-roboto uppercase text-xs md:text-sm tracking-widest transition-transform hover:scale-105 backdrop-blur-md">
                                                             <span className="relative z-10 flex items-center gap-2">
-                                                                Live Demo ↗
+                                                                Visit site ↗
                                                             </span>
-                                                        </button>
-                                                    </a>
+                                                        </a>
                                                 )}
                                             </div>
                                         </div>

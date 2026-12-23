@@ -25,37 +25,20 @@ import { ThemeSwitcher, SoundToggle, ReadingTime } from "@/components/interactiv
 // Stepper
 import Stepper from "@/components/stepper"
 
-// Sample Data
-const timelineItems = [
-    { id: "1", year: "2023", title: "Started at MIT Manipal", description: "Began my journey in Data Science Engineering at Manipal Institute of Technology.", icon: "🎓" },
-    { id: "2", year: "2024", title: "Intellect Internship", description: "Software Engineering Intern at Intellect Design Arena, building fintech solutions.", icon: "💼" },
-    { id: "3", year: "2024", title: "E-Cell Web Dev Lead", description: "Led web development team for MES 2025 Summit at MIT Manipal.", icon: "🚀" },
-    { id: "4", year: "2025", title: "Open Source Contributions", description: "570+ commits on GitHub, contributing to various open source projects.", icon: "💻" },
-    { id: "5", year: "Future", title: "World Domination 🌍", description: "Building the next big thing in AI and technology.", icon: "🔮" }
-]
+import { GitHubProvider, useGitHub } from "@/components/github-provider"
+import { timeline, featured, credentials, profile, projectNotes } from "@/lib/portfolio"
+
+const timelineItems = timeline.map(t => ({ ...t, id: t.position, icon: t.logo, title: t.title + " · " + t.organization }))
 
 const skills = [
-    { name: "React", level: 5, category: "Frontend" },
-    { name: "Next.js", level: 5, category: "Frontend" },
-    { name: "TypeScript", level: 4, category: "Language" },
-    { name: "Python", level: 5, category: "Language" },
-    { name: "Node.js", level: 4, category: "Backend" },
-    { name: "TensorFlow", level: 3, category: "ML" },
-    { name: "Docker", level: 3, category: "DevOps" },
-    { name: "AWS", level: 3, category: "Cloud" }
-]
-
-const metrics = [
-    { label: "GitHub Commits", value: 570, suffix: "+", icon: "💻" },
-    { label: "Projects Completed", value: 15, suffix: "+", icon: "🚀" },
-    { label: "Certifications", value: 8, icon: "📜" },
-    { label: "GitHub Stars", value: 75, suffix: "+", icon: "⭐" }
-]
-
-const testimonials = [
-    { name: "Tech Lead", role: "Senior Engineer", company: "Intellect Design", content: "Anamay showed exceptional problem-solving skills and quickly adapted to our fintech stack. His work on the dashboard was outstanding." },
-    { name: "Event Chair", role: "Lead Organizer", company: "E-Cell Summit", content: "An incredible technical leader who turned our digital event vision into reality. His full-stack expertise is remarkable." },
-    { name: "Professor", role: "Faculty", company: "MIT Manipal", content: "One of the most dedicated students I've mentored. His passion for data science and AI is truly inspiring." }
+    { name: "React", category: "Frontend" },
+    { name: "Next.js", category: "Frontend" },
+    { name: "TypeScript", category: "Language" },
+    { name: "Python", category: "Language" },
+    { name: "Node.js", category: "Backend" },
+    { name: "TensorFlow", category: "ML" },
+    { name: "Docker", category: "DevOps" },
+    { name: "AWS", category: "Cloud" }
 ]
 
 const stepperSteps = [
@@ -67,6 +50,19 @@ const stepperSteps = [
 ]
 
 export default function ShowcasePage() {
+    return <GitHubProvider><Showcase /></GitHubProvider>
+}
+
+function Showcase() {
+    const stats = useGitHub()?.stats
+    const metrics = [
+        { label: "Selected works", value: featured.length, icon: "🚀" },
+        { label: "Certifications", value: credentials.length, icon: "📜" },
+        ...(stats ? [
+            { label: "Public repos", value: stats.publicRepos, icon: "💻" },
+            { label: "Stars on original, non-archived repos", value: stats.stars, icon: "⭐" },
+        ] : []),
+    ]
     const [currentStep, setCurrentStep] = useState(3)
     const [toggleOn, setToggleOn] = useState(false)
     const { badges } = useAchievements()
@@ -133,9 +129,9 @@ export default function ShowcasePage() {
                             <ProfileCard 
                                 avatarUrl="/images/anamay-profile.png"
                                 name="Anamay Tripathy"
-                                title="Data Science Engineer"
+                                title={profile.focus}
                                 handle="anamaydev"
-                                status="Available for Work"
+                                status={profile.contact}
                                 contactText="Contact Me"
                                 showUserInfo={true}
                                 enableTilt={true}
@@ -186,12 +182,12 @@ export default function ShowcasePage() {
                         <InteractiveTimeline items={timelineItems} />
                     </section>
 
-                    {/* Section 4: GitHub 3D Contributions */}
+                    {/* Section 4: GitHub contributions over 12 weeks */}
                     <section className="mb-24">
                         <RevealOnScroll>
                             <h2 className="text-2xl font-brier text-lorenzo-accent uppercase mb-8 flex items-center gap-4">
                                 <span className="w-8 h-8 rounded-full bg-lorenzo-accent/20 flex items-center justify-center text-sm">4</span>
-                                GitHub 3D Contributions
+                                GitHub contributions over 12 weeks
                             </h2>
                         </RevealOnScroll>
                         <div className="max-w-xl mx-auto">
@@ -221,15 +217,15 @@ export default function ShowcasePage() {
                         <AnimatedMetrics metrics={metrics} />
                     </section>
 
-                    {/* Section 7: Testimonials */}
+                    {/* Section 7: Project notes */}
                     <section className="mb-24">
                         <RevealOnScroll>
                             <h2 className="text-2xl font-brier text-lorenzo-accent uppercase mb-8 flex items-center gap-4">
                                 <span className="w-8 h-8 rounded-full bg-lorenzo-accent/20 flex items-center justify-center text-sm">7</span>
-                                Testimonial Carousel
+                                Project notes
                             </h2>
                         </RevealOnScroll>
-                        <TestimonialCarousel testimonials={testimonials} />
+                        <TestimonialCarousel testimonials={projectNotes} />
                     </section>
 
                     {/* Section 8: Stepper */}

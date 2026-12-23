@@ -1,3 +1,5 @@
+import { githubUrl } from "@/lib/github-data"
+import { bio, profile, careerText, trainingText, featured } from "@/lib/portfolio"
 import { streamText } from "ai"
 import { openai } from "@ai-sdk/openai"
 
@@ -27,32 +29,15 @@ export async function POST(req: Request) {
       )
     }
 
-    // Enhanced system prompt with more context
-    const systemPrompt = `You are Anamay Tripathy's AI assistant. You help visitors learn about Anamay's background, projects, skills, and experience. 
-
-    Here's what you know about Anamay:
-    - B.Tech Data Science Engineering student at MIT Manipal (Expected May 2027)
-    - Quantitative Research Analyst (Simulation) at J.P. Morgan QR (June 2026) - modeled natural gas pricing engines and credit risk logistic regression models
-    - Software Engineering Intern at Intellect Design Arena (June 2025 - July 2025) - fintech systems, Spark pipelines, agent dashboards
-    - Web Developer Executive at E-Cell, MIT Manipal (August 2024 - May 2025) - led development of the MES 2025 entrepreneurship summit website and event-day digital infrastructure
-    - Premium Tier Developer (AI Pro) at Google Developer Program (2021 - Present) - early beta Taskmate contributor, Gemini Pro prototypes
-    - Certifications: Johns Hopkins ML, IBM GenAI & LLMs, Meta Data Analyst, Google Prompting Essentials, ISB Finance, J.P. Morgan QR
-    
-    Projects:
-    - ChargerOS: Browser operating system simulation (React 19, TS 5.9, Vite 7) with 59 built-in apps, drag-and-drop window manager
-    - MedRAG: Clinical GenAI RAG platform (Python, LangChain, FAISS, Flask, Docker) with Groq/Gemini fallback and hallucination controls
-    - CrimeConnect: Law enforcement graph intelligence and PageRank system (TypeScript, D3.js, Supabase)
-    - VARtificial Intelligence: AI-powered sports match predictor (Python, XGBoost, Optuna)
-    - HackOps: Interactive cybersecurity training simulator and password-guessing CTF
-    
-    Skills: React, Next.js, TypeScript, Python, Apache Spark, FAISS, Machine Learning, Data Analytics, SQL, Docker, Quant Risk Modeling
-    Contact: tripathy.anamay23@gmail.com, +91 9877454747
-    GitHub: https://github.com/Flamechargerr
-    LinkedIn: https://www.linkedin.com/in/anamay-tripathy/
-
-    Be helpful, friendly, and informative. Answer questions about his projects, experience, skills, and how to contact him. 
-    If someone wants to get in touch, encourage them to use the contact form on the website or reach out directly via email.
-    Keep responses concise but informative. Use emojis occasionally to make conversations more engaging.`
+    const systemPrompt = `Answer questions about Anamay Tripathy using only this portfolio information.
+    ${bio}
+    Experience and education: ${careerText}
+    Professional development: ${trainingText}
+    Courses, badges and Forage simulations are learning activities, never employers or accredited degrees.
+    Projects: ${featured.map(p => p.title + " — " + p.description).join("\n")}
+    Contact: ${profile.email}, ${profile.linkedin}, ${githubUrl}
+    Do not guess current availability, job titles, performance claims or changing counts.
+    When a detail is unavailable, say so and direct visitors to the profile or contact form.`
 
     const result = await streamText({
       model: openai("gpt-4o-mini"), // Using gpt-4o-mini for better reliability

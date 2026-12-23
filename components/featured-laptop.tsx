@@ -29,7 +29,7 @@ export default function FeaturedLaptop() {
                         SHIPPING <span className="text-[#c8f550]">CHARGER OS</span>
                     </h3>
                     <p className="text-lorenzo-light/50 max-w-md mx-auto text-sm leading-relaxed">
-                        An interactive browser desktop operating system simulation. Scroll down to witness the fold-open hardware emulator.
+                        Open windows, explore a virtual file system and run terminal commands in the browser.
                     </p>
                 </motion.div>
 
@@ -38,7 +38,7 @@ export default function FeaturedLaptop() {
                     <MacbookScroll
                         title={
                             <span className="text-xl md:text-3xl font-brier uppercase text-lorenzo-light">
-                                Interactive OS Simulation <br /> <span className="text-lorenzo-accent">59 built-in apps</span>
+                                Interactive OS Simulation <br /> <span className="text-lorenzo-accent">A browser desktop</span>
                             </span>
                         }
                         src="/images/project-chargeros.png"

@@ -1,33 +1,37 @@
 "use client"
 
+import { account, githubUrl } from "@/lib/github-data"
+import { profile } from "@/lib/portfolio"
+import { useGitHub } from "@/components/github-provider"
 import { motion, useInView } from "framer-motion"
 import { useRef, useState } from "react"
 
 const socialLinks = [
   {
     name: "GitHub",
-    url: "https://github.com/Flamechargerr",
-    handle: "@Flamechargerr",
-    stats: "75+ Stars",
+    url: githubUrl,
+    handle: `@${account}`,
+    stats: "View repositories",
     gradient: "from-gray-800 to-gray-900",
   },
   {
     name: "LinkedIn",
-    url: "https://www.linkedin.com/in/anamay-tripathy/",
-    handle: "@anamay-tripathy",
-    stats: "500+ Connections",
+    url: profile.linkedin,
+    handle: `@${profile.linkedin.split("/").filter(Boolean).pop()}`,
+    stats: "View profile",
     gradient: "from-blue-700 to-blue-900",
   },
   {
     name: "Email",
-    url: "mailto:tripathy.anamay23@gmail.com",
-    handle: "tripathy.anamay23",
-    stats: "Always Open",
+    url: `mailto:${profile.email}`,
+    handle: profile.email.split("@")[0],
+    stats: "Send an email",
     gradient: "from-red-600 to-red-800",
   },
 ]
 
 export default function SocialSection() {
+  const stats = useGitHub()?.stats
   const sectionRef = useRef<HTMLElement>(null)
   const isInView = useInView(sectionRef, { once: true, amount: 0.3 })
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
@@ -117,7 +121,7 @@ export default function SocialSection() {
 
                   <div className="flex items-center justify-between">
                     <span className="text-lorenzo-accent font-bold text-sm uppercase">
-                      {link.stats}
+                      {link.name === "GitHub" && stats ? `${stats.publicRepos} public repos` : link.stats}
                     </span>
                     <svg className="w-6 h-6 text-lorenzo-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -145,16 +149,16 @@ export default function SocialSection() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
-                href="mailto:tripathy.anamay23@gmail.com"
+                href={`mailto:${profile.email}`}
                 className="px-8 py-4 bg-lorenzo-accent text-lorenzo-dark font-bold uppercase tracking-wider hover:shadow-lg hover:shadow-lorenzo-accent/30 transition-all"
               >
                 Email Me
               </a>
               <a
-                href="tel:+919877454747"
+                href={`tel:${profile.phone.replace(/ /g, "")}`}
                 className="px-8 py-4 border-2 border-lorenzo-accent text-lorenzo-accent font-bold uppercase tracking-wider hover:bg-lorenzo-accent hover:text-lorenzo-dark transition-all"
               >
-                +91 9877454747
+                {profile.phone}
               </a>
             </div>
           </div>
@@ -167,7 +171,7 @@ export default function SocialSection() {
           transition={{ delay: 0.8 }}
           className="text-center mt-12 text-lorenzo-light/30 text-sm uppercase tracking-widest"
         >
-          📍 Based in Mumbai, India • Open to Remote
+          📍 Based in {profile.location}
         </motion.p>
       </div>
     </section>

@@ -39,7 +39,7 @@ export function useKeyboardShortcuts() {
 
             // G + P: Go to Projects
             if (e.key === 'p' && !e.ctrlKey && !e.metaKey) {
-                document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })
+                document.getElementById('selected-works')?.scrollIntoView({ behavior: 'smooth' })
             }
 
             // ? or /: Show shortcuts

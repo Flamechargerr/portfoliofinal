@@ -1,130 +1,13 @@
 "use client"
 
+import { achievements, credentials, simulations, milestones } from "@/lib/portfolio"
 import { useState, useRef } from "react"
 import { motion, useInView, useScroll, useTransform, AnimatePresence } from "framer-motion"
 
-interface Achievement {
-    id: number
-    title: string
-    event: string
-    date: string
-    description: string
-    type: "hackathon" | "certification" | "award" | "competition"
-    position?: string
-    credentialUrl?: string
-    icon: string
-    gradient: string
-}
-
-const achievements: Achievement[] = [
-    {
-        id: 10,
-        title: "McKinsey.org Forward Program",
-        event: "Core Skills Level",
-        date: "Dec 2026",
-        description: "Completed a 10-week online program in structured problem solving, communication, adaptability, and resilience.",
-        type: "certification",
-        icon: "🧭",
-        gradient: "from-blue-700 to-cyan-600",
-        credentialUrl: "https://www.credly.com/badges/ac252666-6b85-4bf7-b43b-e10568e7f1d3",
-    },
-    {
-        id: 1,
-        title: "Machine Learning",
-        event: "Johns Hopkins University",
-        date: "2024",
-        description: "Advanced methods in regression, classification, clustering, and neural network applications.",
-        type: "certification",
-        icon: "🧠",
-        gradient: "from-yellow-500 to-orange-400",
-    },
-    {
-        id: 2,
-        title: "IBM GenAI & LLMs",
-        event: "Professional Specialization",
-        date: "2025",
-        description: "Prompt engineering, conversational agents, RAG architectures, and fine-tuning LLMs.",
-        type: "certification",
-        icon: "🤖",
-        gradient: "from-purple-500 to-pink-400",
-    },
-    {
-        id: 3,
-        title: "Meta Data Analyst",
-        event: "Professional Certificate",
-        date: "2024",
-        description: "Comprehensive data visualization, SQL query optimization, and statistical modeling with Python.",
-        type: "certification",
-        icon: "📊",
-        gradient: "from-blue-500 to-cyan-400",
-    },
-    {
-        id: 4,
-        title: "Google Prompting Essentials",
-        event: "Google Certification",
-        date: "2025",
-        description: "Structuring prompt scripts, context control, and AI API workflow integrations.",
-        type: "certification",
-        icon: "💬",
-        gradient: "from-teal-500 to-emerald-400",
-    },
-    {
-        id: 5,
-        title: "Financial Planning",
-        event: "Indian School of Business (ISB)",
-        date: "2024",
-        description: "Budgeting, portfolio risk modeling, cash flow forecasting, and financial analysis.",
-        type: "certification",
-        icon: "💵",
-        gradient: "from-green-600 to-emerald-500",
-    },
-    {
-        id: 6,
-        title: "J.P. Morgan Quant Research",
-        event: "Forage Virtual Experience",
-        date: "2026",
-        description: "Completed simulation modeling natural gas prices, storage contracts, and Logistic Regression credit risk modeling.",
-        type: "certification",
-        icon: "📈",
-        gradient: "from-blue-600 to-indigo-400",
-    },
-    {
-        id: 7,
-        title: "Mastercard Consulting",
-        event: "Forage Virtual Experience",
-        date: "2026",
-        description: "Simulation for credit card product design, strategy, and business analyst consulting workflows.",
-        type: "certification",
-        icon: "🎯",
-        gradient: "from-red-500 to-pink-500",
-    },
-    {
-        id: 8,
-        title: "LeetCode: 250+ Solved",
-        event: "Data Structures & Algorithms",
-        date: "2026",
-        description: "Solved 250+ coding problems focusing on dynamic programming, graphs, trees, and binary search.",
-        type: "award",
-        position: "Achieved",
-        icon: "🌟",
-        gradient: "from-orange-500 to-amber-400",
-    },
-    {
-        id: 9,
-        title: "Web Developer Executive",
-        event: "E-Cell MIT Manipal",
-        date: "2024 - 2025",
-        description: "Led development of the MES 2025 summit website, managing event-day digital infrastructure with zero downtime.",
-        type: "award",
-        position: "Leadership",
-        icon: "🚀",
-        gradient: "from-purple-600 to-indigo-500",
-    },
-]
-
 const filterOptions = [
     { key: "all", label: "All", icon: "✨" },
-    { key: "award", label: "Awards", icon: "🏆" },
+    { key: "milestone", label: "Milestones", icon: "🏆" },
+    { key: "simulation", label: "Job simulations", icon: "📈" },
     { key: "certification", label: "Certifications", icon: "📜" },
 ]
 
@@ -145,7 +28,7 @@ export default function AchievementsSection() {
         : achievements.filter(a => a.type === activeFilter)
 
     return (
-        <section ref={sectionRef} className="relative py-24 bg-transparent overflow-hidden">
+        <section id="achievements" ref={sectionRef} className="relative py-24 bg-transparent overflow-hidden">
             {/* Parallax Background */}
             <motion.div
                 className="absolute inset-0 pointer-events-none"
@@ -245,7 +128,7 @@ export default function AchievementsSection() {
                         animate={isInView ? { opacity: 1, y: 0 } : {}}
                         transition={{ delay: 0.6, duration: 0.8 }}
                     >
-                        Verified credentials from industry leaders. Every badge earned, every skill proven.
+                        Training, virtual job simulations and campus leadership.
                     </motion.p>
                 </motion.div>
 
@@ -384,9 +267,9 @@ export default function AchievementsSection() {
                     className="mt-20 flex flex-wrap justify-center gap-8 md:gap-16"
                 >
                     {[
-                        { value: "8+", label: "Certifications" },
-                        { value: "3", label: "Industry Leaders" },
-                        { value: "100%", label: "Verified" },
+                        { value: credentials.length, label: "Certifications" },
+                        { value: simulations.length, label: "Job simulations" },
+                        { value: milestones.length, label: "Milestones" },
                     ].map((stat, i) => (
                         <motion.div
                             key={i}

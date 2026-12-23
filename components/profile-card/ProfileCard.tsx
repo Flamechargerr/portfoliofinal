@@ -1,3 +1,4 @@
+import { profile } from "@/lib/portfolio"
 import React, { useEffect, useRef, useCallback, useMemo } from 'react';
 import './ProfileCard.css';
 
@@ -52,9 +53,9 @@ const ProfileCardComponent: React.FC<ProfileCardProps> = ({
     mobileTiltSensitivity = 5,
     miniAvatarUrl,
     name = 'Anamay Tripathy',
-    title = 'Data Science Engineer',
+    title = profile.focus,
     handle = 'anamaydev',
-    status = 'Available',
+    status = profile.contact,
     contactText = 'Contact',
     showUserInfo = true,
     onContactClick

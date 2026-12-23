@@ -1,5 +1,6 @@
 "use client"
 
+import { profile } from "@/lib/portfolio"
 import { useEffect, useRef, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 
@@ -205,7 +206,7 @@ export default function KineticMobileMenu({ isOpen, onClose }: KineticMobileMenu
 
                                 {/* Social tagline */}
                                 <p className="text-center text-lorenzo-light/30 text-xs uppercase tracking-widest">
-                                    Available for freelance work
+                                    {profile.location}
                                 </p>
                             </motion.div>
                         </div>

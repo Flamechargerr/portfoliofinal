@@ -1,5 +1,6 @@
 "use client"
 
+import { careerText, trainingText, credentials, profile, featured } from "@/lib/portfolio"
 import { useState, useRef, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 
@@ -10,33 +11,23 @@ interface Message {
     timestamp: Date
 }
 
-const botResponses: Record<string, string> = {
-    "hello": "Hey there! 👋 I'm Anamay's AI assistant. How can I help you today?",
-    "hi": "Hi! Welcome to my portfolio. Feel free to ask about my projects, skills, or how to get in touch!",
-    "projects": "I've built several cool projects! Check out CrimeConnect (case management), VARtificial (sports AI), HackOps (cybersecurity), and Flora Fight (tower defense game). You can see them all in the Projects section! 🚀",
-    "skills": "Anamay is skilled in: Frontend (React, Next.js, TypeScript), Backend (Node.js, Python, Express), Data Science (Pandas, TensorFlow, Scikit-learn), and Tools (Git, Docker, AWS). Check the Skills section for more! 💻",
-    "contact": "You can reach Anamay at tripathy.anamay23@gmail.com or call +91 9877454747. He's based in Mumbai and open to remote work! 📧",
-    "experience": "Anamay is a Web Developer Executive at E-Cell MIT Manipal and interned at Intellect Design Arena as a Software Engineer. He's also pursuing B.Tech in Data Science at MIT Manipal! 🎓",
-    "hire": "Anamay is available for hire! He's looking for opportunities in Data Science, Full Stack Development, or Software Engineering roles. Reach out via email or the contact form! 💼",
-    "default": "I'm not sure about that, but I can tell you about Anamay's projects, skills, experience, or how to contact him. What would you like to know? 🤔",
-}
-
 function getResponse(input: string): string {
-    const lowerInput = input.toLowerCase()
-
-    for (const [key, value] of Object.entries(botResponses)) {
-        if (lowerInput.includes(key)) {
-            return value
-        }
+    if (/mckinsey|forward|credly/i.test(input)) {
+        const badge = credentials.find(c => c.credentialUrl?.includes("credly.com/") && /Forward/.test(c.title))
+        if (badge) return `${badge.title} · ${badge.date}. ${badge.description} See the badge in Certifications.`
     }
-
-    return botResponses.default
+    if (/certif|course|training|forage|simulation/i.test(input)) return trainingText
+    if (/experience|intern|intellect|education|college|e-cell/i.test(input)) return careerText
+    if (/project|work|github/i.test(input)) return "Selected work includes " + featured.map(p => p.title).join(", ") + "."
+    if (/skill|stack/i.test(input)) return "Explore the Skills section for the tools I use in data science, web development and automation."
+    if (/contact|hire|email|opportunit/i.test(input)) return `Contact Anamay at ${profile.email}. He is based in ${profile.location}.`
+    return "Ask about projects, skills, experience, certifications or how to get in touch."
 }
 
 export default function ChatBot() {
     const [isOpen, setIsOpen] = useState(false)
     const [messages, setMessages] = useState<Message[]>([
-        { id: 1, text: "Hey! 👋 I'm Anamay's AI assistant. Ask me about his projects, skills, or how to get in touch!", sender: "bot", timestamp: new Date() }
+        { id: 1, text: "Hey! 👋 I'm Anamay's portfolio guide. Ask me about his projects, skills, or how to get in touch!", sender: "bot", timestamp: new Date() }
     ])
     const [input, setInput] = useState("")
     const [isTyping, setIsTyping] = useState(false)
@@ -50,12 +41,12 @@ export default function ChatBot() {
         scrollToBottom()
     }, [messages])
 
-    const handleSend = async () => {
-        if (!input.trim()) return
+    const handleSend = async (text = input) => {
+        if (!text.trim() || isTyping) return
 
         const userMessage: Message = {
             id: Date.now(),
-            text: input,
+            text,
             sender: "user",
             timestamp: new Date(),
         }
@@ -69,7 +60,7 @@ export default function ChatBot() {
 
         const botMessage: Message = {
             id: Date.now() + 1,
-            text: getResponse(input),
+            text: getResponse(text),
             sender: "bot",
             timestamp: new Date(),
         }
@@ -122,10 +113,10 @@ export default function ChatBot() {
                                     A
                                 </div>
                                 <div>
-                                    <div className="font-bold text-lorenzo-light text-sm uppercase">Anamay's Assistant</div>
+                                    <div className="font-bold text-lorenzo-light text-sm uppercase">Portfolio guide</div>
                                     <div className="text-xs text-lorenzo-accent flex items-center gap-1">
                                         <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                                        Online
+                                        Quick answers
                                     </div>
                                 </div>
                             </div>
@@ -178,13 +169,10 @@ export default function ChatBot() {
 
                         {/* Quick Actions */}
                         <div className="px-4 py-2 flex gap-2 overflow-x-auto border-t border-lorenzo-accent/10">
-                            {["Projects", "Skills", "Contact", "Experience"].map((action) => (
+                            {["Projects", "Skills", "Contact", "Experience", "Certifications"].map((action) => (
                                 <button
                                     key={action}
-                                    onClick={() => {
-                                        setInput(action.toLowerCase())
-                                        setTimeout(handleSend, 100)
-                                    }}
+                                    onClick={() => handleSend(action)}
                                     className="px-3 py-1 text-xs border border-lorenzo-accent/30 text-lorenzo-accent rounded-full whitespace-nowrap hover:bg-lorenzo-accent hover:text-lorenzo-dark transition-all"
                                 >
                                     {action}
@@ -204,7 +192,7 @@ export default function ChatBot() {
                                     className="flex-1 bg-transparent border border-lorenzo-accent/30 rounded-lg px-4 py-2 text-lorenzo-light text-sm focus:border-lorenzo-accent focus:outline-none placeholder:text-lorenzo-light/30"
                                 />
                                 <button
-                                    onClick={handleSend}
+                                    onClick={() => handleSend()}
                                     disabled={!input.trim()}
                                     className="w-10 h-10 bg-lorenzo-accent text-lorenzo-dark rounded-lg flex items-center justify-center disabled:opacity-50 hover:shadow-lg transition-all"
                                 >

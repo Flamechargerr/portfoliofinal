@@ -23,6 +23,7 @@ import SelectedWorks from "@/components/selected-works"
 import FeaturedLaptop from "@/components/featured-laptop"
 import { KeyboardShortcutsModal } from "@/components/keyboard-shortcuts"
 import HomeClientWrapper from "@/components/home-client-wrapper"
+import { GitHubProvider } from "@/components/github-provider"
 import Testimonials from "@/components/testimonials"
 
 // React Bits inspired components
@@ -30,7 +31,7 @@ import InfiniteMenu from "@/components/infinite-menu"
 import { BackToTop, ScrollProgress } from "@/components/scroll-utilities"
 
 // Interactive Features (Batch 1)
-import { CommandPalette, ExplorationProgress, EasterEggs, LiveVisitorCount } from "@/components/interactive-features"
+import { CommandPalette, ExplorationProgress, EasterEggs, LocalTime } from "@/components/interactive-features"
 import { FloatingParticles, NoiseOverlay } from "@/components/visual-effects"
 
 // Dynamically import heavy components
@@ -64,6 +65,7 @@ const techStackItems = [
 
 export default function Home() {
   return (
+    <GitHubProvider>
     <HomeClientWrapper>
       <LoadingScreen />
       <ScrollScrubBackground />
@@ -78,9 +80,9 @@ export default function Home() {
       <ExplorationProgress />
       <EasterEggs />
 
-      {/* Live Visitor Count - Fixed Position */}
+      {/* Mumbai time - Fixed Position */}
       <div className="fixed top-20 right-6 z-50 hidden lg:block">
-        <LiveVisitorCount />
+        <LocalTime />
       </div>
 
       <CustomCursor />
@@ -181,6 +183,7 @@ export default function Home() {
         <Footer />
       </div>
     </HomeClientWrapper>
+    </GitHubProvider>
   )
 }
 

@@ -1,5 +1,8 @@
 "use client"
 
+import { githubUrl } from "@/lib/github-data"
+import { profile, bio, background, credentials, simulations, timeline } from "@/lib/portfolio"
+
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 
@@ -74,11 +77,11 @@ export default function ResumeModal() {
                                     <h3 className="text-3xl md:text-5xl font-brier text-white uppercase tracking-tighter">
                                         <span className="text-lorenzo-accent">ANAMAY</span> TRIPATHY
                                     </h3>
-                                    <p className="text-sm font-roboto tracking-widest uppercase text-lorenzo-light/60 mt-2">Data Science Engineer</p>
+                                    <p className="text-sm font-roboto tracking-widest uppercase text-lorenzo-light/60 mt-2">{profile.focus}</p>
                                 </div>
                                 <div className="flex items-center gap-4">
                                     <a
-                                        href="/resume.pdf"
+                                        href={profile.resume}
                                         download="Anamay_Tripathy_Resume.pdf"
                                         className="hidden md:inline-flex items-center gap-2 px-6 py-3 bg-white/5 border border-white/10 text-white font-roboto font-bold text-xs uppercase tracking-[0.2em] rounded-full hover:bg-white/10 hover:border-white/30 transition-all backdrop-blur-md"
                                     >
@@ -112,8 +115,7 @@ export default function ResumeModal() {
                                         {/* Summary - Glass Panel */}
                                         <section className="p-8 md:p-10 rounded-2xl bg-[#222415]/75 border border-white/15 backdrop-blur-md hover:bg-[#222415]/90 hover:border-[#c8f550]/40 transition-all">
                                             <p className="text-lg md:text-2xl font-light text-white/90 leading-relaxed tracking-tight">
-                                                 Final-year Data Science Engineering student and Web Developer Executive at <span className="font-brier text-lorenzo-accent uppercase tracking-normal font-normal">E-Cell MIT Manipal</span>.
-                                                Specializing in <span className="font-brier text-lorenzo-accent uppercase tracking-normal font-normal">machine learning</span>, <span className="font-brier text-lorenzo-accent uppercase tracking-normal font-normal">quantitative research</span>, and full-stack systems.
+                                                {bio}
                                             </p>
                                         </section>
 
@@ -125,15 +127,15 @@ export default function ResumeModal() {
                                             </div>
 
                                             <div className="space-y-12">
-                                                {/* J.P. Morgan */}
-                                                <div className="group relative">
+                                                {timeline.filter(item => item.link !== background.education.link).map(entry => (
+                                                <div key={entry.title} className="group relative">
                                                     <div className="flex flex-col md:flex-row md:items-baseline justify-between mb-3">
-                                                        <h3 className="text-xl md:text-3xl font-bold font-roboto text-white group-hover:text-lorenzo-accent transition-colors tracking-tight">Quantitative Research Analyst (Simulation)</h3>
-                                                        <div className="text-xs font-roboto tracking-widest text-white/40 uppercase mt-2 md:mt-0 font-bold border border-white/10 px-3 py-1 rounded-full">Jun 2026 (Simulation)</div>
+                                                        <h3 className="text-xl md:text-3xl font-bold font-roboto text-white group-hover:text-lorenzo-accent transition-colors tracking-tight">{entry.title}</h3>
+                                                        <div className="text-xs font-roboto tracking-widest text-white/40 uppercase mt-2 md:mt-0 font-bold border border-white/10 px-3 py-1 rounded-full">{entry.year}</div>
                                                     </div>
-                                                    <div className="text-sm md:text-base font-brier text-lorenzo-accent mb-6 uppercase tracking-widest">J.P. Morgan Quantitative Research</div>
+                                                    <div className="text-sm md:text-base font-brier text-lorenzo-accent mb-6 uppercase tracking-widest">{entry.organization}</div>
                                                     <ul className="space-y-4">
-                                                        {["Modeled natural gas price dynamics and built a commodity storage contract pricing engine in Python, incorporating seasonal forecasting and contract valuation", "Developed a credit risk model using Logistic Regression; engineered FICO score bucketing via quantization to assess default probability across a loan portfolio"].map((point, i) => (
+                                                        {[entry.description].map((point, i) => (
                                                             <li key={i} className="text-sm md:text-base text-white/70 font-light flex items-start gap-4 leading-relaxed">
                                                                 <span className="text-lorenzo-accent mt-1.5 opacity-50">✦</span>
                                                                 {point}
@@ -141,64 +143,17 @@ export default function ResumeModal() {
                                                         ))}
                                                     </ul>
                                                 </div>
-
-                                                <div className="h-px w-full bg-white/5" />
-
-                                                {/* Intellect Design Arena */}
-                                                <div className="group relative">
-                                                    <div className="flex flex-col md:flex-row md:items-baseline justify-between mb-3">
-                                                        <h3 className="text-xl md:text-3xl font-bold font-roboto text-white group-hover:text-lorenzo-accent transition-colors tracking-tight">Software Engineering Intern</h3>
-                                                        <div className="text-xs font-roboto tracking-widest text-white/40 uppercase mt-2 md:mt-0 font-bold border border-white/10 px-3 py-1 rounded-full">June 2025 — July 2025</div>
-                                                    </div>
-                                                    <div className="text-sm md:text-base font-brier text-lorenzo-accent mb-6 uppercase tracking-widest">Intellect Design Arena Ltd (FinTech)</div>
-                                                    <ul className="space-y-4">
-                                                        {["Built an EMI collection agent management platform integrating data pipelines and analytics dashboards using Python, SQL, and Apache Spark", "Reduced manual reporting effort by ~40% for teams managing 10,000+ loan accounts", "Designed KPI dashboards tracking repayment behavior and agent efficiency, and implemented CI/CD pipelines via GitHub Actions"].map((point, i) => (
-                                                            <li key={i} className="text-sm md:text-base text-white/70 font-light flex items-start gap-4 leading-relaxed">
-                                                                <span className="text-lorenzo-accent mt-1.5 opacity-50">✦</span>
-                                                                {point}
-                                                            </li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
-
-                                                <div className="h-px w-full bg-white/5" />
-
-                                                {/* Google Developer Program */}
-                                                <div className="group relative">
-                                                    <div className="flex flex-col md:flex-row md:items-baseline justify-between mb-3">
-                                                        <h3 className="text-xl md:text-3xl font-bold font-roboto text-white group-hover:text-lorenzo-accent transition-colors tracking-tight">Premium Tier Developer (AI Pro)</h3>
-                                                        <div className="text-xs font-roboto tracking-widest text-white/40 uppercase mt-2 md:mt-0 font-bold border border-white/10 px-3 py-1 rounded-full">2021 — Present</div>
-                                                    </div>
-                                                    <div className="text-sm md:text-base font-brier text-lorenzo-accent mb-6 uppercase tracking-widest">Google Developer Program</div>
-                                                    <ul className="space-y-4">
-                                                        {["Contributed to real-world data collection and geo-based task workflows supporting Google Maps and Search quality at scale as an early Google Taskmate user", "Selected for Premium Tier (AI Pro) and received early access to Gemini Pro LLMs and Project IDX to prototype conversational AI interfaces"].map((point, i) => (
-                                                            <li key={i} className="text-sm md:text-base text-white/70 font-light flex items-start gap-4 leading-relaxed">
-                                                                <span className="text-lorenzo-accent mt-1.5 opacity-50">✦</span>
-                                                                {point}
-                                                            </li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
-
-                                                <div className="h-px w-full bg-white/5" />
-
-                                                {/* E-Cell */}
-                                                <div className="group relative">
-                                                    <div className="flex flex-col md:flex-row md:items-baseline justify-between mb-3">
-                                                        <h3 className="text-xl md:text-3xl font-bold font-roboto text-white group-hover:text-lorenzo-accent transition-colors tracking-tight">Web Developer Executive</h3>
-                                                        <div className="text-xs font-roboto tracking-widest text-white/40 uppercase mt-2 md:mt-0 font-bold border border-white/10 px-3 py-1 rounded-full">Aug 2024 — May 2025</div>
-                                                    </div>
-                                                    <div className="text-sm md:text-base font-brier text-lorenzo-accent mb-6 uppercase tracking-widest">E-Cell, MIT Manipal</div>
-                                                    <ul className="space-y-4">
-                                                        {["Led end-to-end development of the official website for the MES 2025 Entrepreneurship Summit", "Coordinated with cross-functional teams to manage event-day digital infrastructure ensuring zero downtime during high-traffic periods"].map((point, i) => (
-                                                            <li key={i} className="text-sm md:text-base text-white/70 font-light flex items-start gap-4 leading-relaxed">
-                                                                <span className="text-lorenzo-accent mt-1.5 opacity-50">✦</span>
-                                                                {point}
-                                                            </li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
+                                                ))}
                                             </div>
+                                        </section>
+                                        <section className="p-8 md:p-10 rounded-2xl bg-[#222415]/75 border border-white/15 backdrop-blur-md">
+                                            <h4 className="text-xl font-brier uppercase text-white mb-6">Professional development</h4>
+                                            {[...credentials, ...simulations].map(item => (
+                                                <p key={item.id} className="text-white/80 mb-4">
+                                                    {item.credentialUrl ? <a href={item.credentialUrl} className="text-lorenzo-accent underline">{item.title} ↗</a> : item.title}
+                                                    {" · "}{item.event} · {item.date}
+                                                </p>
+                                            ))}
                                         </section>
                                     </div>
 
@@ -229,7 +184,7 @@ export default function ResumeModal() {
 
                                             <div className="text-2xl font-brier text-white uppercase mb-2">B.Tech</div>
                                             <div className="text-sm text-lorenzo-light/70 mb-4">Data Science Engineering</div>
-                                            <div className="text-base text-lorenzo-accent mb-6">MIT Manipal (2023-2027)</div>
+                                            <div className="text-base text-lorenzo-accent mb-6">{background.education.organization} · {background.education.year}</div>
 
                                             <div className="flex flex-wrap gap-2">
                                                 {["E-Cell MIT Manipal", "TechTatva", "The Data Alchemists", "Enactus", "IEEE", "MIST"].map((role, i) => (
@@ -242,15 +197,15 @@ export default function ResumeModal() {
 
                                         {/* Links Block */}
                                         <div className="flex flex-col gap-4 mt-auto">
-                                            <a href="mailto:tripathy.anamay23@gmail.com" className="group flex items-center justify-between p-4 border border-white/10 rounded-xl hover:border-lorenzo-accent hover:bg-lorenzo-accent/5 transition-all">
+                                            <a href={`mailto:${profile.email}`} className="group flex items-center justify-between p-4 border border-white/10 rounded-xl hover:border-lorenzo-accent hover:bg-lorenzo-accent/5 transition-all">
                                                 <span className="text-sm font-bold font-roboto uppercase tracking-widest text-white/70 group-hover:text-lorenzo-accent">Email</span>
                                                 <span className="text-white/40 group-hover:text-white transition-colors">↗</span>
                                             </a>
-                                            <a href="https://github.com/Flamechargerr" target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between p-4 border border-white/10 rounded-xl hover:border-lorenzo-accent hover:bg-lorenzo-accent/5 transition-all">
+                                            <a href={githubUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between p-4 border border-white/10 rounded-xl hover:border-lorenzo-accent hover:bg-lorenzo-accent/5 transition-all">
                                                 <span className="text-sm font-bold font-roboto uppercase tracking-widest text-white/70 group-hover:text-lorenzo-accent">GitHub</span>
                                                 <span className="text-white/40 group-hover:text-white transition-colors">↗</span>
                                             </a>
-                                            <a href="https://linkedin.com/in/anamay-tripathy" target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between p-4 border border-white/10 rounded-xl hover:border-lorenzo-accent hover:bg-lorenzo-accent/5 transition-all">
+                                            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between p-4 border border-white/10 rounded-xl hover:border-lorenzo-accent hover:bg-lorenzo-accent/5 transition-all">
                                                 <span className="text-sm font-bold font-roboto uppercase tracking-widest text-white/70 group-hover:text-lorenzo-accent">LinkedIn</span>
                                                 <span className="text-white/40 group-hover:text-white transition-colors">↗</span>
                                             </a>

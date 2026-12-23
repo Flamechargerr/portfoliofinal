@@ -1,5 +1,6 @@
 "use client"
 
+import { profile } from "@/lib/portfolio"
 import { useState, useRef, useMemo } from "react"
 import { motion, useInView } from "framer-motion"
 import emailjs from "@emailjs/browser"
@@ -113,13 +114,13 @@ export default function ContactForm() {
 
                         <p className="text-lorenzo-light/60 text-lg mb-8 max-w-md">
                             Have a project in mind? Looking for a developer? Or just want to say hi?
-                            Fill out the form and I'll get back to you within 24 hours.
+                            Send me a message here or by email.
                         </p>
 
                         {/* Contact Info */}
                         <div className="space-y-4">
                             <motion.a
-                                href="mailto:tripathy.anamay23@gmail.com"
+                                href={`mailto:${profile.email}`}
                                 className="flex items-center gap-4 p-4 border border-lorenzo-accent/20 hover:border-lorenzo-accent transition-all group"
                                 whileHover={{ x: 10 }}
                             >
@@ -130,12 +131,12 @@ export default function ContactForm() {
                                 </div>
                                 <div>
                                     <div className="text-sm text-lorenzo-light/50 uppercase tracking-wider">Email</div>
-                                    <div className="text-lorenzo-light group-hover:text-lorenzo-accent transition-colors">tripathy.anamay23@gmail.com</div>
+                                    <div className="text-lorenzo-light group-hover:text-lorenzo-accent transition-colors">{profile.email}</div>
                                 </div>
                             </motion.a>
 
                             <motion.a
-                                href="tel:+919877454747"
+                                href={`tel:${profile.phone.replace(/ /g, "")}`}
                                 className="flex items-center gap-4 p-4 border border-lorenzo-accent/20 hover:border-lorenzo-accent transition-all group"
                                 whileHover={{ x: 10 }}
                             >
@@ -146,7 +147,7 @@ export default function ContactForm() {
                                 </div>
                                 <div>
                                     <div className="text-sm text-lorenzo-light/50 uppercase tracking-wider">Phone</div>
-                                    <div className="text-lorenzo-light group-hover:text-lorenzo-accent transition-colors">+91 9877454747</div>
+                                    <div className="text-lorenzo-light group-hover:text-lorenzo-accent transition-colors">{profile.phone}</div>
                                 </div>
                             </motion.a>
 
@@ -164,12 +165,12 @@ export default function ContactForm() {
                                 </div>
                                 <div>
                                     <div className="text-sm text-lorenzo-light/50 uppercase tracking-wider">Location</div>
-                                    <div className="text-lorenzo-light">Mumbai, India • Open to Remote</div>
+                                    <div className="text-lorenzo-light">{profile.location}</div>
                                 </div>
                             </motion.div>
                         </div>
 
-                        {/* Response Time Guarantee */}
+                        {/* Contact guidance */}
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -179,11 +180,11 @@ export default function ContactForm() {
                             <div className="flex items-center gap-3 mb-2">
                                 <span className="text-2xl">⚡</span>
                                 <span className="text-green-400 font-bold uppercase tracking-wider">
-                                    &lt; 24h Average Response Time
+                                    Hiring or collaborating?
                                 </span>
                             </div>
                             <p className="text-lorenzo-light/50 text-sm">
-                                I'm actively looking for new opportunities. Your message won't sit unread — usually much faster!
+                                Please include the role or project, location and timeline so I can give you a useful reply.
                             </p>
                         </motion.div>
                     </motion.div>

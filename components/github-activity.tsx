@@ -1,140 +1,26 @@
 "use client"
 
-import { useRef, useEffect, useState } from "react"
+import { githubUrl } from "@/lib/github-data"
+import { useGitHub } from "@/components/github-provider"
+import { useRef } from "react"
 import { motion, useInView } from "framer-motion"
 import { ActivityCalendar } from "react-activity-calendar"
-
-interface GitHubStats {
-    public_repos: number
-    followers: number
-    totalStars: number
-    totalForks: number
-    isFallback?: boolean
-}
-
-interface Activity {
-    date: string
-    count: number
-    level: 0 | 1 | 2 | 3 | 4
-}
-
-// Helper to generate 365 days of realistic mock contributions in case of offline/timeout
-const generateMockContributions = (): Activity[] => {
-    const data: Activity[] = []
-    const today = new Date()
-    for (let i = 365; i >= 0; i--) {
-        const date = new Date(today)
-        date.setDate(today.getDate() - i)
-        const dateString = date.toISOString().split("T")[0]
-        
-        let level: 0 | 1 | 2 | 3 | 4 = 0
-        const rand = Math.random()
-        if (rand > 0.92) level = 4
-        else if (rand > 0.82) level = 3
-        else if (rand > 0.65) level = 2
-        else if (rand > 0.4) level = 1
-        
-        const count = level === 0 ? 0 : Math.floor(Math.random() * 5) + 1
-        
-        data.push({
-            date: dateString,
-            count,
-            level
-        })
-    }
-    return data
-}
 
 export default function GitHubActivity() {
     const sectionRef = useRef<HTMLDivElement>(null)
     const isInView = useInView(sectionRef, { once: true, amount: 0.3 })
-    const [mounted, setMounted] = useState(false)
-    const [stats, setStats] = useState<GitHubStats>({
-        public_repos: 28,
-        followers: 5,
-        totalStars: 4,
-        totalForks: 1,
-    })
-    const [isLoadingStats, setIsLoadingStats] = useState(true)
-    
-    // Calendar state
-    const [calendarData, setCalendarData] = useState<Activity[]>([])
-    const [calendarLoading, setCalendarLoading] = useState(true)
-    const [totalContributions, setTotalContributions] = useState<number>(6100)
-
-    useEffect(() => {
-        setMounted(true)
-        
-        // Fetch stats API
-        fetch("/api/github-stats")
-            .then(res => res.json())
-            .then((data: GitHubStats) => {
-                setStats(data)
-                setIsLoadingStats(false)
-            })
-            .catch(() => setIsLoadingStats(false))
-
-        // Fetch calendar data with a 3.5s timeout abort controller
-        const controller = new AbortController()
-        const timeoutId = setTimeout(() => {
-            controller.abort()
-        }, 3500)
-
-        fetch("https://github-contributions-api.deno.dev/Flamechargerr", { signal: controller.signal })
-            .then(res => {
-                if (!res.ok) throw new Error("Failed to fetch calendar")
-                return res.json()
-            })
-            .then((data: { total?: { lastYear?: number }; contributions?: Activity[] }) => {
-                if (data.contributions && Array.isArray(data.contributions)) {
-                    setCalendarData(data.contributions)
-                    if (data.total && typeof data.total.lastYear === "number") {
-                        setTotalContributions(data.total.lastYear)
-                    }
-                } else {
-                    throw new Error("Invalid contributions format")
-                }
-                setCalendarLoading(false)
-            })
-            .catch((err) => {
-                console.warn("GitHub calendar fetch error, using fallback data:", err)
-                setCalendarData(generateMockContributions())
-                setCalendarLoading(false)
-            })
-            .finally(() => {
-                clearTimeout(timeoutId)
-            })
-    }, [])
-
+    const snapshot = useGitHub()
+    const { stats, activity } = snapshot ?? {}
+    const isLoadingStats = !snapshot
     const customTheme = {
         dark: ["#161b22", "#0e4429", "#006d32", "#26a641", "#c8f550"],
     }
 
     const statItems = [
-        {
-            value: calendarLoading ? "6,100+" : `${totalContributions.toLocaleString()}+`,
-            label: "Total Contributions",
-            delta: "Past year",
-            icon: "📊",
-        },
-        {
-            value: `${stats.totalStars}+`,
-            label: "Stars Earned",
-            delta: "Across all repos",
-            icon: "⭐",
-        },
-        {
-            value: `${stats.public_repos}`,
-            label: "Public Repos",
-            delta: "& counting",
-            icon: "📁",
-        },
-        {
-            value: "Daily",
-            label: "Activity Level",
-            delta: "Always shipping",
-            icon: "🔥",
-        },
+        { value: activity?.total, label: "Contributions", delta: "Dates shown above", icon: "📊" },
+        { value: stats?.stars, label: "Stars", delta: "Original, non-archived repos", icon: "⭐" },
+        { value: stats?.publicRepos, label: "Public repos", delta: "Including forks", icon: "📁" },
+        { value: stats?.forks, label: "Forks received", delta: "Original, non-archived repos", icon: "🍴" },
     ]
 
     return (
@@ -153,11 +39,11 @@ export default function GitHubActivity() {
                                 <span className="text-lorenzo-accent">GitHub</span> Contribution Graph
                             </h3>
                             <p className="text-lorenzo-light/50 text-sm">
-                                My coding activity — live from GitHub
+                                {activity ? `${activity.days[0].date} to ${activity.days[activity.days.length - 1].date}` : "Public GitHub activity"}
                             </p>
                         </div>
                         <motion.a
-                            href="https://github.com/Flamechargerr"
+                            href={githubUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 px-6 py-3 border border-lorenzo-accent text-lorenzo-accent font-bold text-sm uppercase tracking-wider hover:bg-lorenzo-accent hover:text-lorenzo-dark transition-all"
@@ -172,10 +58,11 @@ export default function GitHubActivity() {
                     </div>
 
                     {/* GitHub Calendar */}
-                    <div className="overflow-x-auto min-h-40 flex items-center justify-center">
-                        {mounted && !calendarLoading ? (
+                    <div className="overflow-x-auto min-h-40">
+                        {activity ? (
                             <ActivityCalendar
-                                data={calendarData}
+                                data={activity.days}
+                                showTotalCount={false}
                                 colorScheme="dark"
                                 theme={customTheme}
                                 blockSize={14}
@@ -183,8 +70,8 @@ export default function GitHubActivity() {
                                 fontSize={14}
                             />
                         ) : (
-                            <div className="h-40 w-full bg-[#222415]/75 border border-white/15 animate-pulse rounded-lg flex items-center justify-center">
-                                <span className="text-lorenzo-light/50 text-sm">Loading GitHub activity...</span>
+                            <div className="h-40 w-full bg-[#222415]/75 border border-white/15 rounded-lg flex items-center justify-center">
+                                <span className="text-lorenzo-light/50 text-sm">{snapshot ? "Calendar unavailable. View the full graph on GitHub." : "Loading GitHub activity…"}</span>
                             </div>
                         )}
                     </div>
@@ -205,7 +92,7 @@ export default function GitHubActivity() {
                             >
                                 <div className="text-2xl mb-1">{stat.icon}</div>
                                 <div className="text-2xl md:text-3xl font-brier text-lorenzo-accent">
-                                    {stat.value}
+                                    {stat.value?.toLocaleString("en-IN") ?? "—"}
                                 </div>
                                 <div className="text-xs text-lorenzo-light/50 uppercase tracking-wider">{stat.label}</div>
                                 <div className="text-xs text-green-400 mt-1">{stat.delta}</div>

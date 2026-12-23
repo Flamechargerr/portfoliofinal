@@ -1,5 +1,6 @@
 "use client"
 
+import { useGitHub } from "@/components/github-provider"
 import { motion, useScroll, useTransform, useSpring } from "framer-motion"
 import { useRef, useState, useEffect, ReactNode } from "react"
 import Image from "next/image"
@@ -137,14 +138,10 @@ export function InteractiveTimeline({ items }: { items: TimelineItem[] }) {
 
 // 21. GitHub Contributions 3D Visualization
 export function GitHub3DContributions() {
-    const [contributions, setContributions] = useState<number[]>([])
+    const snapshot = useGitHub()
     const containerRef = useRef<HTMLDivElement>(null)
-
-    useEffect(() => {
-        // Generate mock contribution data (7 days x 12 weeks = 84 days)
-        const mockData = Array.from({ length: 84 }, () => Math.floor(Math.random() * 5))
-        setContributions(mockData)
-    }, [])
+    const contributions = snapshot?.activity?.days.slice(-84).map(day => day.level)
+    if (!contributions) return <p>{snapshot ? "Calendar unavailable" : "Loading activity…"}</p>
 
     const getColor = (level: number) => {
         const colors = [
@@ -196,7 +193,7 @@ export function GitHub3DContributions() {
 // 22. Skills Constellation
 interface Skill {
     name: string
-    level: number // 1-5
+    level?: number // Optional layout spacing, not a proficiency score
     category: string
 }
 
@@ -230,7 +227,7 @@ export function SkillsConstellation({ skills }: { skills: Skill[] }) {
             {/* Skills as Stars */}
             {skills.map((skill, i) => {
                 const angle = (i / skills.length) * Math.PI * 2
-                const radius = 120 + skill.level * 20
+                const radius = 120 + (skill.level ?? 2) * 20
                 const x = 50 + Math.cos(angle) * (radius / 4)
                 const y = 50 + Math.sin(angle) * (radius / 4)
 
@@ -254,8 +251,8 @@ export function SkillsConstellation({ skills }: { skills: Skill[] }) {
                             <div
                                 className="rounded-full bg-lorenzo-accent flex items-center justify-center text-lorenzo-dark font-bold text-xs"
                                 style={{
-                                    width: 20 + skill.level * 8,
-                                    height: 20 + skill.level * 8
+                                    width: 20 + (skill.level ?? 2) * 8,
+                                    height: 20 + (skill.level ?? 2) * 8
                                 }}
                             >
                                 {skill.name.charAt(0)}
@@ -268,7 +265,7 @@ export function SkillsConstellation({ skills }: { skills: Skill[] }) {
                                     className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1 bg-black/80 rounded text-white text-xs whitespace-nowrap z-20"
                                 >
                                     {skill.name}
-                                    <div className="text-lorenzo-accent">Level {skill.level}/5</div>
+                                    <div className="text-lorenzo-accent">{skill.category}</div>
                                 </motion.div>
                             )}
                         </motion.div>
@@ -400,7 +397,7 @@ export function TestimonialCarousel({ testimonials }: { testimonials: Testimonia
                     </div>
                     <div>
                         <div className="font-bold text-white">{testimonial.name}</div>
-                        <div className="text-sm text-white/50">{testimonial.role} @ {testimonial.company}</div>
+                        <div className="text-sm text-white/50">{testimonial.role} · {testimonial.company}</div>
                     </div>
                 </div>
             </motion.div>

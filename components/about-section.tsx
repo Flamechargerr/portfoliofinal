@@ -1,10 +1,13 @@
 "use client"
 
+import { profile, bio, featured, credentials, timeline, background } from "@/lib/portfolio"
+import { useGitHub } from "@/components/github-provider"
 import { useRef, useState } from "react"
 import { motion, useInView } from "framer-motion"
 import Image from "next/image"
 
 export default function AboutSection() {
+    const stats = useGitHub()?.stats
     const sectionRef = useRef<HTMLElement>(null)
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 })
     const [hoveredStat, setHoveredStat] = useState<number | null>(null)
@@ -67,13 +70,10 @@ export default function AboutSection() {
                     >
                         <div className="p-8 md:p-10 rounded-2xl bg-[#222415]/75 border border-white/15 backdrop-blur-md hover:bg-[#222415]/90 transition-colors">
                             <p className="text-lg md:text-2xl text-white/90 leading-relaxed mb-6 font-light tracking-tight">
-                                I'm <span className="text-lorenzo-accent font-normal font-brier uppercase tracking-wide">Anamay Tripathy</span>, a passionate
-                                Data Science Engineering student at MIT Manipal, driven by the intersection of
-                                data and technology. Every line of code is a step towards innovation.
+                                I'm <span className="text-lorenzo-accent font-normal font-brier uppercase tracking-wide">Anamay Tripathy</span>.{" "}{bio}
                             </p>
                             <p className="text-base md:text-lg text-white/60 leading-relaxed font-light">
-                                As a <span className="text-white/90">Web Developer Executive at E-Cell MIT Manipal</span>, I led the development of the official platform for the MES 2025 entrepreneurship summit. From modeling pricing engines during my
-                                <span className="text-white/90"> J.P. Morgan Quantitative Research</span> simulation to building fintech dashboards at <span className="text-white/90">Intellect Design Arena</span> and clinical AI platforms like MedRAG—I'm always pushing boundaries.
+                                At {background.internship.organization}, I automated recurring reports for a core banking team. On campus, I helped organize the Manipal Entrepreneurship Summit. My current portfolio includes WordForge, a word game toolkit, and MedRAG, a prototype for finding sources in medical literature.
                             </p>
                         </div>
 
@@ -132,7 +132,7 @@ export default function AboutSection() {
                         {/* CTA */}
                         <div className="flex flex-wrap gap-4">
                             <motion.a
-                                href="mailto:tripathy.anamay23@gmail.com"
+                                href={`mailto:${profile.email}`}
                                 className="inline-flex items-center gap-3 px-8 py-4 bg-lorenzo-accent text-lorenzo-dark font-bold uppercase tracking-wider text-sm hover:shadow-lg hover:shadow-lorenzo-accent/30 transition-all"
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
@@ -150,7 +150,7 @@ export default function AboutSection() {
                             </motion.a>
 
                             <motion.a
-                                href="/resume.pdf"
+                                href={profile.resume}
                                 download
                                 className="inline-flex items-center gap-3 px-8 py-4 border border-white/20 text-white/80 hover:border-white hover:text-white hover:bg-white/5 transition-all uppercase tracking-wider font-bold text-sm"
                                 whileHover={{ scale: 1.05 }}
@@ -174,10 +174,10 @@ export default function AboutSection() {
                     >
                         <div className="grid grid-cols-2 gap-6">
                             {[
-                                { value: "2+", label: "YEARS", sub: "Active Experience", icon: "🚀" },
-                                { value: "8+", label: "CERTS", sub: "Meta, IBM, etc.", icon: "📜" },
-                                { value: "570+", label: "COMMITS", sub: "Active Contributor", icon: "💻" },
-                                { value: "4+", label: "STARS", sub: "GitHub Projects", icon: "⭐" },
+                                { value: featured.length, label: "WORKS", sub: "Selected projects", icon: "🚀" },
+                                { value: credentials.length, label: "CERTS", sub: "Listed credentials", icon: "📜" },
+                                { value: stats?.publicRepos ?? "—", label: "REPOS", sub: "Public on GitHub", icon: "💻" },
+                                { value: stats?.stars ?? "—", label: "STARS", sub: "Original, non-archived repos", icon: "⭐" },
                             ].map((stat, i) => (
                                 <motion.div
                                     key={i}
@@ -222,12 +222,7 @@ export default function AboutSection() {
 
                         {/* Roles - with Images */}
                         <div className="mt-8 space-y-4">
-                            {[
-                                { title: "Quantitative Research Analyst", org: "J.P. Morgan QR (Simulation)", year: "2026", color: "from-yellow-500 to-amber-600" },
-                                { title: "Software Engineering Intern", org: "Intellect Design Arena (FinTech)", year: "2025", color: "from-blue-500 to-cyan-600" },
-                                { title: "Premium Tier Developer (AI Pro)", org: "Google Developer Program", year: "2021–Present", color: "from-purple-500 to-pink-600" },
-                                { title: "Web Developer Executive", org: "E-Cell, MIT Manipal", year: "2024–2025", color: "from-green-500 to-emerald-600" },
-                            ].map((role, i) => (
+                            {timeline.map((role, i) => (
                                 <motion.div
                                     key={i}
                                     className="group flex items-center justify-between p-4 bg-[#222415]/60 border border-white/10 rounded-xl hover:bg-[#222415]/80 hover:border-white/30 transition-all cursor-pointer"
@@ -238,15 +233,15 @@ export default function AboutSection() {
                                 >
                                     <div className="flex items-center gap-4">
                                         {/* Color indicator */}
-                                        <div className={`w-1.5 h-10 bg-gradient-to-b ${role.color} rounded-full opacity-70 group-hover:opacity-100 transition-opacity`} />
+                                        <div className={`w-1.5 h-10 bg-gradient-to-b from-blue-500 to-cyan-600 rounded-full opacity-70 group-hover:opacity-100 transition-opacity`} />
                                         <div>
                                             <div className="text-white/90 font-bold uppercase text-[11px] tracking-[0.1em] group-hover:text-lorenzo-accent transition-colors">
                                                 {role.title}
                                             </div>
-                                            <div className="text-white/40 text-[10px] uppercase tracking-widest mt-0.5">{role.org}</div>
+                                            <div className="text-white/40 text-[10px] uppercase tracking-widest mt-0.5">{role.organization}</div>
                                         </div>
                                     </div>
-                                    <div className="text-white/20 font-brier text-lg group-hover:text-lorenzo-accent transition-colors">{role.year}</div>
+                                    <div className="text-white/70 text-right text-xs group-hover:text-lorenzo-accent transition-colors">{role.year}</div>
                                 </motion.div>
                             ))}
                         </div>

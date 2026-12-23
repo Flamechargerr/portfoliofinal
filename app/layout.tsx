@@ -1,3 +1,5 @@
+import { githubUrl } from "@/lib/github-data"
+import { bio, profile } from "@/lib/portfolio"
 import type React from "react"
 import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
@@ -37,9 +39,9 @@ const oswald = Oswald({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://anamay.vercel.app"),
-  title: "Anamay Tripathy - Data Science Engineer & Full Stack Developer",
-  description: "Portfolio of Anamay Tripathy - B.Tech Data Science Engineering student at MIT Manipal, Web Developer Executive at E-Cell MIT Manipal, Software Engineering Intern at Intellect Design Arena",
+  metadataBase: new URL(profile.site),
+  title: `Anamay Tripathy - ${profile.focus}`,
+  description: bio,
   keywords: ["Anamay Tripathy", "Data Science", "Full Stack Developer", "MIT Manipal", "Portfolio", "React", "Node.js", "Python", "Machine Learning"],
   authors: [{ name: "Anamay Tripathy" }],
   creator: "Anamay Tripathy",
@@ -47,13 +49,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://anamay.vercel.app",
+    url: profile.site,
     siteName: "Anamay Tripathy Portfolio",
-    title: "Anamay Tripathy - Data Science Engineer & Full Stack Developer",
-    description: "Portfolio showcasing projects, skills, and experience in data science and full-stack development",
+    title: `Anamay Tripathy - ${profile.focus}`,
+    description: bio,
     images: [
       {
-        url: "https://anamay.vercel.app/images/anamay-profile.png",
+        url: `${profile.site}/images/anamay-profile.png`,
         width: 800,
         height: 800,
         alt: "Anamay Tripathy Profile",
@@ -62,9 +64,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Anamay Tripathy - Data Science Engineer & Full Stack Developer",
-    description: "Portfolio showcasing projects, skills, and experience in data science and full-stack development",
-    images: ["https://anamay.vercel.app/images/anamay-profile.png"],
+    title: `Anamay Tripathy - ${profile.focus}`,
+    description: bio,
+    images: [`${profile.site}/images/anamay-profile.png`],
   },
   icons: {
     icon: [
@@ -94,20 +96,12 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Anamay Tripathy",
-    url: "https://anamay.vercel.app",
-    image: "https://anamay.vercel.app/images/anamay-profile.png",
-    jobTitle: "Data Science Engineer & Full Stack Developer",
-    worksFor: {
-      "@type": "Organization",
-      name: "E-Cell MIT Manipal",
-    },
-    alumniOf: {
-      "@type": "EducationalOrganization",
-      name: "MIT Manipal",
-    },
+    url: profile.site,
+    image: `${profile.site}/images/anamay-profile.png`,
+    description: bio,
     sameAs: [
-      "https://github.com/Flamechargerr",
-      "https://linkedin.com/in/anamay-tripathy",
+      githubUrl,
+      profile.linkedin,
     ],
     knowsAbout: [
       "Data Science",

@@ -1,39 +1,16 @@
 "use client"
 
+import { credentials, background } from "@/lib/portfolio"
 import { useRef } from "react"
 import { motion, useInView, useScroll, useTransform } from "framer-motion"
 import { CometCard } from "@/components/ui/comet-card"
 
 const reasons = [
-    {
-        icon: "📜",
-        title: "8+ Certifications",
-        description: "Meta, IBM, Google-verified skills in data analysis, AI/ML, and analytics",
-        color: "#c8f550",
-        number: "01"
-    },
-    {
-        icon: "💻",
-        title: "Production Code",
-        description: "50K+ lines across 15+ projects shipped to real users",
-        color: "#c8f550",
-        number: "02"
-    },
-    {
-        icon: "🏢",
-        title: "Industry Leader",
-        description: "Executive @ E-Cell MIT Manipal, Intern @ Intellect Design Arena",
-        color: "#c8f550",
-        number: "03"
-    },
-    {
-        icon: "🔧",
-        title: "Full Stack Mastery",
-        description: "Frontend → Backend → Data → DevOps → AI/ML",
-        color: "#c8f550",
-        number: "04"
-    }
-]
+    { title: "Professional development", description: credentials.slice(0, 3).map(c => c.title).join(" · "), icon: "📜" },
+    { title: "Web products", description: "I built WordForge to let players solve a new scramble each day and keep their progress in the browser.", icon: "💻" },
+    { title: "Banking analytics", description: background.internship.description, icon: "📊" },
+    { title: "Team leadership", description: background.leadership.description, icon: "🤝" },
+].map((item, i) => ({ ...item, color: "#c8f550", number: String(i + 1).padStart(2, "0") }))
 
 export default function WhyWorkWithMe() {
     const sectionRef = useRef<HTMLDivElement>(null)
@@ -140,7 +117,7 @@ export default function WhyWorkWithMe() {
                         animate={isInView ? { opacity: 1, y: 0 } : {}}
                         transition={{ delay: 0.6, duration: 0.8 }}
                     >
-                        Verified skills. Proven results. A passion for building products that matter.
+                        A few examples from my projects, internship and campus work.
                     </motion.p>
                 </motion.div>
 

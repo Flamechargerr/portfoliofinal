@@ -1,5 +1,6 @@
 "use client"
 
+import { profile } from "@/lib/portfolio"
 import { motion, AnimatePresence } from "framer-motion"
 import { useState, useEffect, useRef, ReactNode } from "react"
 
@@ -264,51 +265,7 @@ export function BookmarkButton({ title, type, url }: Omit<Bookmark, "id">) {
 
 // 40. Print-Friendly Resume (triggers print dialog)
 export function PrintResume() {
-    const handlePrint = () => {
-        const printContent = `
-            ANAMAY TRIPATHY
-            Data Science Engineer & Full Stack Developer
-            
-            CONTACT
-            Email: tripathy.anamay23@gmail.com
-            GitHub: github.com/flamechargerr
-            LinkedIn: linkedin.com/in/anamay-tripathy
-            
-            EDUCATION
-            MIT Manipal - B.Tech Data Science
-            2023-2027
-            
-            EXPERIENCE
-            Web Dev Executive @ E-Cell MIT Manipal | 2024-2025
-            SWE Intern @ Intellect Design Arena | 2024
-            
-            SKILLS
-            Python, TypeScript, React, Next.js, Node.js
-            TensorFlow, Docker, AWS, MongoDB
-        `
-
-        const printWindow = window.open("", "_blank")
-        if (printWindow) {
-            printWindow.document.write(`
-                <html>
-                    <head>
-                        <title>Anamay Tripathy - Resume</title>
-                        <style>
-                            body { font-family: system-ui; padding: 40px; max-width: 800px; margin: 0 auto; }
-                            h1 { margin-bottom: 5px; }
-                            h2 { border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-top: 20px; }
-                            pre { white-space: pre-wrap; font-family: system-ui; }
-                        </style>
-                    </head>
-                    <body>
-                        <pre>${printContent}</pre>
-                    </body>
-                </html>
-            `)
-            printWindow.document.close()
-            printWindow.print()
-        }
-    }
+    const handlePrint = () => window.open(profile.resume, "_blank", "noopener,noreferrer")
 
     return (
         <motion.button
@@ -346,7 +303,7 @@ export function ContactScheduling() {
     const handleSchedule = () => {
         if (!selectedDate || !selectedTime) return
 
-        const mailtoLink = `mailto:tripathy.anamay23@gmail.com?subject=Meeting Request&body=Hi Anamay,%0A%0AI'd like to schedule a meeting on ${selectedDate.toLocaleDateString()} at ${selectedTime}.%0A%0ABest regards`
+        const mailtoLink = `mailto:${profile.email}?subject=Meeting Request&body=Hi Anamay,%0A%0AI'd like to schedule a meeting on ${selectedDate.toLocaleDateString()} at ${selectedTime}.%0A%0ABest regards`
         window.open(mailtoLink)
     }
 

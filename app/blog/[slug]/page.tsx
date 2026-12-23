@@ -1,5 +1,6 @@
 "use client"
 
+import { profile } from "@/lib/portfolio"
 import { useParams } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
@@ -177,7 +178,7 @@ export default function BlogPostPage() {
                 <div className="flex items-center gap-4 mt-8">
                     <span className="text-lorenzo-light/50 text-sm uppercase tracking-wider">Share:</span>
                     <a
-                        href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(`https://anamay.dev/blog/${post.slug}`)}`}
+                        href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(`${profile.site}/blog/${post.slug}`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-10 h-10 flex items-center justify-center border border-lorenzo-accent/30 text-lorenzo-accent hover:bg-lorenzo-accent hover:text-lorenzo-dark transition-all"
@@ -187,7 +188,7 @@ export default function BlogPostPage() {
                         </svg>
                     </a>
                     <a
-                        href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://anamay.dev/blog/${post.slug}`)}`}
+                        href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${profile.site}/blog/${post.slug}`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-10 h-10 flex items-center justify-center border border-lorenzo-accent/30 text-lorenzo-accent hover:bg-lorenzo-accent hover:text-lorenzo-dark transition-all"

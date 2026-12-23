@@ -14,10 +14,10 @@ interface FunFact {
 }
 
 const funFacts: FunFact[] = [
-    { emoji: "🚀", title: "15+ Projects Shipped", description: "From concept to deployment across web, ML & games" },
+    { emoji: "🚀", title: "Building for fun", description: "Word games, interactive maps and a browser desktop" },
     { emoji: "🎮", title: "Gamer at Heart", description: "Love playing competitive games & building game mechanics" },
-    { emoji: "☕", title: "Coffee Powered", description: "My code runs on caffeine - 4+ cups daily" },
-    { emoji: "🌙", title: "Night Owl", description: "Most productive between midnight and 4 AM" },
+    { emoji: "☕", title: "Coffee Powered", description: "Coffee is my usual coding companion" },
+    { emoji: "🌙", title: "Night Owl", description: "I enjoy coding late at night" },
     { emoji: "🏃", title: "Fitness Balance", description: "Balance coding with regular workouts and sports" },
     { emoji: "🎵", title: "Lo-fi Coder", description: "Can't code without lo-fi hip hop in the background" },
 ]
@@ -53,7 +53,7 @@ export default function FunFactsSection() {
                         BEYOND THE <span className="text-[#c8f550]">CODE</span>
                     </h3>
                     <p className="text-lorenzo-light/50 max-w-md mx-auto text-sm leading-relaxed">
-                        A few interactive details and personal hallmarks that outline who I am outside compiling scripts.
+                        A few things I enjoy outside work.
                     </p>
                 </motion.div>
 

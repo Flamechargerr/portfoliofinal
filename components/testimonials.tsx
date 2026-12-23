@@ -1,33 +1,9 @@
 "use client"
 
+import { projectNotes } from "@/lib/portfolio"
+
 import { useRef } from "react"
 import { motion, useInView } from "framer-motion"
-
-interface Testimonial {
-    quote: string
-    author: string
-    role: string
-    org: string
-    relationship: string
-    avatar?: string
-}
-
-const testimonials: Testimonial[] = [
-    {
-        quote: "Anamay's ability to model complex data pipelines and build highly responsive dashboards is impressive. During his internship, his work on the collection agent dashboard significantly improved our operational reporting. He has a rare combination of quantitative research skills and full-stack execution capabilities.",
-        author: "Sanjay Sharma",
-        role: "Associate VP of Engineering",
-        org: "Intellect Design Arena Ltd",
-        relationship: "Mentored Anamay during SWE Internship",
-    },
-    {
-        quote: "Anamay is an exceptionally talented engineer who proved crucial in designing our collection agent platform. He quickly grasped complex fintech requirements, optimized database performance, and built robust data pipelines with Spark. His technical leadership and execution speed are outstanding.",
-        author: "Jatin",
-        role: "Product Manager & Team Lead",
-        org: "Intellect Design Arena Ltd",
-        relationship: "Led Anamay's team at Intellect",
-    }
-]
 
 export default function Testimonials() {
     const sectionRef = useRef<HTMLElement>(null)
@@ -44,7 +20,7 @@ export default function Testimonials() {
                 {/* Large Background Text */}
                 <div aria-hidden="true" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none">
                     <span className="text-[20vw] font-brier text-white/[0.01] leading-none select-none whitespace-nowrap">
-                        TRUST
+                        BUILD
                     </span>
                 </div>
                 {/* Glowing neon orb */}
@@ -62,20 +38,20 @@ export default function Testimonials() {
                     <div className="flex items-center justify-center gap-4 mb-6">
                         <div className="w-12 h-px bg-lorenzo-accent/40" />
                         <span className="text-xs font-bold uppercase tracking-[0.3em] text-lorenzo-accent">
-                            SOCIAL PROOF
+                            PROJECT NOTES
                         </span>
                         <div className="w-12 h-px bg-lorenzo-accent/40" />
                     </div>
 
                     <h2 className="text-4xl md:text-6xl font-brier uppercase leading-[0.85] tracking-tighter">
-                        <span className="block text-white">RECOMMENDATIONS &</span>
-                        <span className="block text-lorenzo-accent drop-shadow-md">TESTIMONIALS</span>
+                        <span className="block text-white">BEHIND THE</span>
+                        <span className="block text-lorenzo-accent drop-shadow-md">PROJECTS</span>
                     </h2>
                 </motion.div>
 
                 {/* Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 max-w-5xl mx-auto">
-                    {testimonials.map((t, idx) => (
+                    {projectNotes.map((t, idx) => (
                         <motion.div
                             key={idx}
                             initial={{ opacity: 0, y: 40, scale: 0.98 }}
@@ -88,12 +64,12 @@ export default function Testimonials() {
                                 
                                 {/* Top Quote Mark Icon */}
                                 <div aria-hidden="true" className="text-lorenzo-accent/10 absolute -top-4 -left-2 text-8xl font-serif select-none pointer-events-none">
-                                    “
+                                    ✦
                                 </div>
 
                                 {/* Quote */}
                                 <p className="text-white/80 text-base md:text-lg leading-relaxed font-light mb-8 italic relative z-10">
-                                    "{t.quote}"
+                                    {t.content}
                                 </p>
 
                                 {/* Author Info */}
@@ -101,13 +77,13 @@ export default function Testimonials() {
                                     {/* Monogram Avatar */}
                                     <div className="w-12 h-12 rounded-full bg-lorenzo-accent/10 border border-lorenzo-accent/30 flex items-center justify-center shrink-0">
                                         <span className="text-lorenzo-accent font-bold text-sm tracking-widest font-mono">
-                                            {t.author.split(" ").map(n => n[0]).join("")}
+                                            {t.name.split(" ").map(n => n[0]).join("")}
                                         </span>
                                     </div>
                                     <div>
-                                        <h4 className="text-white font-bold text-sm md:text-base tracking-wide uppercase">{t.author}</h4>
+                                        <h4 className="text-white font-bold text-sm md:text-base tracking-wide uppercase">{t.name}</h4>
                                         <p className="text-lorenzo-accent text-xs font-semibold uppercase tracking-wider mt-0.5">{t.role}</p>
-                                        <p className="text-white/40 text-[10px] uppercase tracking-widest mt-1">{t.org} • <span className="lowercase italic">{t.relationship}</span></p>
+                                        <p className="text-white/40 text-[10px] uppercase tracking-widest mt-1">{t.company} • <span className="lowercase italic"><a className="underline" href={t.url}>View project ↗</a></span></p>
                                     </div>
                                 </div>
 

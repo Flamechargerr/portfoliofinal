@@ -1,5 +1,7 @@
 "use client"
 
+import { profile } from "@/lib/portfolio"
+import { githubUrl } from "@/lib/github-data"
 import { useState, useEffect, useCallback, ReactNode } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 
@@ -25,8 +27,8 @@ export function CommandPalette({ commands = [] }: CommandPaletteProps) {
         { id: "projects", label: "Go to Projects", shortcut: "G P", action: () => document.getElementById("selected-works")?.scrollIntoView({ behavior: "smooth" }), icon: "📁" },
         { id: "contact", label: "Go to Contact", shortcut: "G C", action: () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }), icon: "📧" },
         { id: "blog", label: "Go to Blog", shortcut: "G B", action: () => window.location.href = "/blog", icon: "📝" },
-        { id: "github", label: "Open GitHub", shortcut: "G G", action: () => window.open("https://github.com/Flamechargerr", "_blank"), icon: "🐙" },
-        { id: "linkedin", label: "Open LinkedIn", shortcut: "G L", action: () => window.open("https://linkedin.com/in/anamay-tripathy", "_blank"), icon: "💼" },
+        { id: "github", label: "Open GitHub", shortcut: "G G", action: () => window.open(githubUrl, "_blank"), icon: "🐙" },
+        { id: "linkedin", label: "Open LinkedIn", shortcut: "G L", action: () => window.open(profile.linkedin, "_blank"), icon: "💼" },
         { id: "theme", label: "Toggle Theme", shortcut: "T", action: () => document.documentElement.classList.toggle("light"), icon: "🌓" },
         ...commands
     ]
@@ -205,7 +207,7 @@ export function ExplorationProgress() {
     const [progress, setProgress] = useState(0)
     const [visitedSections, setVisitedSections] = useState<Set<string>>(new Set())
 
-    const sections = ["hero", "about", "skills", "projects", "experience", "blog", "contact"]
+    const sections = ["hero", "about", "skills", "selected-works", "experience", "achievements", "blog", "contact"]
 
     useEffect(() => {
         const observer = new IntersectionObserver(
@@ -275,31 +277,19 @@ export function ExplorationProgress() {
     )
 }
 
-// 31. Live Visitor Count (simulated)
-export function LiveVisitorCount() {
-    const [count, setCount] = useState(0)
-    const [isMounted, setIsMounted] = useState(false)
-
+// Use the existing status pill for a real local clock, without visitor tracking.
+export function LocalTime() {
+    const [time, setTime] = useState("")
     useEffect(() => {
-        // Defer random count to client only to avoid hydration mismatch
-        setIsMounted(true)
-        // Realistic: 1-3 viewers at any given time
-        setCount(Math.floor(Math.random() * 3) + 1)
-
-        const interval = setInterval(() => {
-            setCount(prev => {
-                // Weighted: 70% chance stays same, 15% goes up, 15% goes down
-                const rand = Math.random()
-                if (rand < 0.15) return Math.min(3, prev + 1)
-                if (rand < 0.30) return Math.max(1, prev - 1)
-                return prev
-            })
-        }, 20000)
-
-        return () => clearInterval(interval)
+        const formatter = new Intl.DateTimeFormat("en-IN", {
+            timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit",
+        })
+        const update = () => setTime(formatter.format(new Date()))
+        update()
+        const timer = setInterval(update, 15000)
+        return () => clearInterval(timer)
     }, [])
-
-    if (!isMounted) return null
+    if (!time) return null
 
     return (
         <motion.div
@@ -309,7 +299,7 @@ export function LiveVisitorCount() {
         >
             <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
             <span className="text-xs text-green-400 font-medium">
-                {count} viewing now
+                Mumbai · {time} IST
             </span>
         </motion.div>
     )

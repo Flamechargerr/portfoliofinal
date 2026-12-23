@@ -1,5 +1,6 @@
 "use client"
 
+import { credentials } from "@/lib/portfolio"
 import { useState, useRef } from "react"
 import { motion, useInView, AnimatePresence } from "framer-motion"
 import Image from "next/image"
@@ -7,8 +8,6 @@ import { TiltCard } from "@/components/ui/tilt-card"
 
 interface Skill {
     name: string
-    level: number
-    projects: number
     icon: string
 }
 
@@ -23,41 +22,41 @@ const skillCategories: SkillCategory[] = [
         id: "frontend",
         name: "FRONT END",
         skills: [
-            { name: "JavaScript", level: 90, projects: 8, icon: "⚡" },
-            { name: "React/Next.js", level: 85, projects: 6, icon: "⚛️" },
-            { name: "TypeScript", level: 75, projects: 4, icon: "📘" },
-            { name: "HTML/CSS", level: 95, projects: 10, icon: "🎨" },
+            { name: "JavaScript", icon: "⚡" },
+            { name: "React/Next.js", icon: "⚛️" },
+            { name: "TypeScript", icon: "📘" },
+            { name: "HTML/CSS", icon: "🎨" },
         ],
     },
     {
         id: "backend",
         name: "BACK END",
         skills: [
-            { name: "Node.js", level: 80, projects: 5, icon: "🟢" },
-            { name: "Python", level: 85, projects: 7, icon: "🐍" },
-            { name: "Java", level: 75, projects: 4, icon: "☕" },
-            { name: "Express/Flask", level: 75, projects: 5, icon: "🚂" },
-            { name: "MongoDB/SQL", level: 80, projects: 4, icon: "🗄️" },
+            { name: "Node.js", icon: "🟢" },
+            { name: "Python", icon: "🐍" },
+            { name: "Java", icon: "☕" },
+            { name: "Express/Flask", icon: "🚂" },
+            { name: "MongoDB/SQL", icon: "🗄️" },
         ],
     },
     {
         id: "datascience",
         name: "DATA SCIENCE",
         skills: [
-            { name: "Pandas/NumPy", level: 85, projects: 6, icon: "🐼" },
-            { name: "Scikit-learn", level: 75, projects: 4, icon: "🤖" },
-            { name: "TensorFlow", level: 65, projects: 2, icon: "🧠" },
-            { name: "Tableau", level: 70, projects: 3, icon: "📊" },
+            { name: "Pandas/NumPy", icon: "🐼" },
+            { name: "Scikit-learn", icon: "🤖" },
+            { name: "TensorFlow", icon: "🧠" },
+            { name: "Tableau", icon: "📊" },
         ],
     },
     {
         id: "tools",
         name: "TOOLS",
         skills: [
-            { name: "Git/GitHub", level: 90, projects: 15, icon: "📦" },
-            { name: "Docker", level: 65, projects: 3, icon: "🐳" },
-            { name: "AWS", level: 60, projects: 2, icon: "☁️" },
-            { name: "Figma", level: 70, projects: 4, icon: "🎯" },
+            { name: "Git/GitHub", icon: "📦" },
+            { name: "Docker", icon: "🐳" },
+            { name: "AWS", icon: "☁️" },
+            { name: "Figma", icon: "🎯" },
         ],
     },
 ]
@@ -171,40 +170,8 @@ export default function SkillsSection() {
                                                 <h3 className="text-xl font-bold text-white uppercase tracking-wider group-hover:text-lorenzo-accent transition-colors">
                                                     {skill.name}
                                                 </h3>
-                                                <p className="text-xs text-white/40 mt-1 uppercase tracking-[0.1em]">{skill.projects} projects built</p>
                                             </div>
                                         </div>
-                                        <motion.div
-                                            className="text-3xl font-brier text-lorenzo-accent"
-                                            animate={{ scale: hoveredSkill === skill.name ? 1.2 : 1 }}
-                                        >
-                                            {skill.level}%
-                                        </motion.div>
-                                    </div>
-
-                                    {/* Progress Bar - Racing Style with Animation */}
-                                    <div className="relative h-1.5 bg-white/5 overflow-hidden rounded-full mt-8">
-                                        <motion.div
-                                            className="absolute top-0 left-0 h-full bg-lorenzo-accent rounded-full shine-bar"
-                                            initial={{ width: 0 }}
-                                            animate={{ width: `${skill.level}%` }}
-                                            transition={{ duration: 1, delay: index * 0.1 }}
-                                        />
-                                        {/* Racing stripes effect */}
-                                        <motion.div
-                                            className="absolute inset-0 opacity-30"
-                                            style={{
-                                                backgroundImage: `repeating-linear-gradient(
-                            45deg,
-                            transparent,
-                            transparent 3px,
-                            rgba(0,0,0,0.1) 3px,
-                            rgba(0,0,0,0.1) 6px
-                          )`,
-                                            }}
-                                            animate={{ x: hoveredSkill === skill.name ? [0, 10] : 0 }}
-                                            transition={{ duration: 0.5, repeat: hoveredSkill === skill.name ? Infinity : 0 }}
-                                        />
                                     </div>
 
                                     {/* Corner Number */}
@@ -235,26 +202,22 @@ export default function SkillsSection() {
                     <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                         <div>
                             <h3 className="text-2xl md:text-3xl font-brier uppercase mb-2 text-white">
-                                <span className="text-lorenzo-accent">CERTIFIED</span> PROFESSIONAL
+                                <span className="text-lorenzo-accent">SELECTED</span> TRAINING
                             </h3>
                             <p className="text-white/60 font-light tracking-tight text-sm">
-                                Industry-validated expertise from global tech leaders
+                                <a href="#achievements" className="underline">See all credentials and simulations</a>
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-4">
-                            {[
-                                { name: "Meta Data Analyst", pos: "1ST" },
-                                { name: "IBM GenAI Pro", pos: "2ND" },
-                                { name: "Google Analytics", pos: "3RD" },
-                            ].map((cert, i) => (
+                            {credentials.slice(0, 3).map((cert, i) => (
                                 <motion.div
                                     key={i}
                                     className="flex items-center gap-3 px-5 py-3 border border-white/10 rounded-xl bg-[#222415]/60 hover:bg-[#222415]/80 hover:border-white/30 border border-white/10 transition-all cursor-pointer"
                                     whileHover={{ scale: 1.05, y: -3 }}
                                     data-cursor="VIEW"
                                 >
-                                    <span className="text-xl font-brier italic text-white/50">{cert.pos}{" "}</span>
-                                    <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-white">{cert.name}</span>
+                                    <span className="text-xl font-brier italic text-white/50">{cert.icon}{" "}</span>
+                                    <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-white">{cert.title}</span>
                                 </motion.div>
                             ))}
                         </div>

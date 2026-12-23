@@ -1,67 +1,8 @@
 "use client"
 
+import { profile, timeline, featured, credentials, simulations, milestones } from "@/lib/portfolio"
 import { useRef } from "react"
 import { motion, useInView, useScroll, useTransform } from "framer-motion"
-
-interface TimelineEvent {
-    year: string
-    title: string
-    organization: string
-    logo: string
-    description: string
-    position: string
-    highlight?: boolean
-    link?: string
-}
-
-const timeline: TimelineEvent[] = [
-    {
-        year: "June 2026 (Simulation)",
-        title: "Quantitative Research Analyst (Simulation)",
-        organization: "J.P. Morgan Quantitative Research",
-        logo: "📈",
-        description: "Modeled natural gas price dynamics and built a commodity storage contract pricing engine. Developed a credit risk model using Logistic Regression with FICO score bucketing via quantization.",
-        position: "01",
-        highlight: true,
-        link: "https://www.jpmorganchase.com",
-    },
-    {
-        year: "June 2025 - July 2025",
-        title: "Software Engineering Intern",
-        organization: "Intellect Design Arena Ltd (FinTech)",
-        logo: "💼",
-        description: "Built EMI collection agent management platform integrating data pipelines and dashboards using Python, SQL, and Apache Spark, reducing manual reporting effort by ~40% for 10K+ accounts.",
-        position: "02",
-        link: "https://www.intellectdesign.com",
-    },
-    {
-        year: "2021 - Present",
-        title: "Premium Tier Developer (AI Pro)",
-        organization: "Google Developer Program",
-        logo: "🤖",
-        description: "Contributed to geo-based task workflows supporting Google Maps and Search. Received early access to Gemini Pro LLMs and Project IDX to prototype conversational AI interfaces.",
-        position: "03",
-        link: "https://developers.google.com",
-    },
-    {
-        year: "August 2024 - May 2025",
-        title: "Web Developer Executive",
-        organization: "E-Cell, MIT Manipal",
-        logo: "🚀",
-        description: "Led end-to-end development of the official website for MES 2025, one of India's largest entrepreneurship summits. Coordinated digital infrastructure to ensure zero downtime during high-traffic periods.",
-        position: "04",
-        link: "https://ecellmit.in",
-    },
-    {
-        year: "August 2023 - Expected May 2027",
-        title: "B.Tech Data Science Engineering (Final Year)",
-        organization: "Manipal Institute of Technology",
-        logo: "🎓",
-        description: "Focusing on machine learning, database systems, big data analytics, and operating systems. Active in E-Cell, TechTatva, Enactus, and MIST.",
-        position: "05",
-        link: "https://manipal.edu/mit.html",
-    },
-]
 
 export default function ExperienceSection() {
     const sectionRef = useRef<HTMLElement>(null)
@@ -290,10 +231,10 @@ export default function ExperienceSection() {
                     className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6"
                 >
                     {[
-                        { value: "2+", label: "Years Active", icon: "⏱️" },
-                        { value: "15+", label: "Projects Built", icon: "🛠️" },
-                        { value: "3", label: "Companies", icon: "🏢" },
-                        { value: "8+", label: "Certifications", icon: "🏆" },
+                        { value: featured.length, label: "Selected works", icon: "🛠️" },
+                        { value: credentials.length, label: "Certifications", icon: "📜" },
+                        { value: simulations.length, label: "Job simulations", icon: "📈" },
+                        { value: milestones.length, label: "Milestones", icon: "🏆" },
                     ].map((stat, i) => (
                         <motion.div
                             key={i}
@@ -321,7 +262,7 @@ export default function ExperienceSection() {
                     className="flex justify-center mt-16"
                 >
                     <a
-                        href="https://www.linkedin.com/in/anamay-tripathy/"
+                        href={profile.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="group relative inline-flex items-center gap-4 px-10 py-5 bg-transparent border-2 border-lorenzo-accent text-lorenzo-accent font-bold uppercase tracking-wider overflow-hidden rounded-full transition-all duration-300 hover:bg-lorenzo-accent hover:text-lorenzo-dark hover:shadow-[0_0_40px_rgba(200,245,80,0.3)]"
