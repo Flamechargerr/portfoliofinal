@@ -186,3 +186,21 @@ test("Featured project visuals use real sources without illustrating internal ba
     assert.equal(summit.liveUrl, "https://www.manipal.edu/news-and-events/news/manipal-entrepreneurship-summit-2025")
     assert.ok(cards.every(card => card.image !== "/images/tech-workspace.png"))
 })
+
+test("only the active and neighbouring project images warm near the carousel", () => {
+    const { shouldWarmProjectImage } = load("lib/project-navigation.ts")
+    assert.deepEqual([0, 1, 2, 3].filter(i => shouldWarmProjectImage(i, 0, false)), [])
+    assert.deepEqual([0, 1, 2, 3].filter(i => shouldWarmProjectImage(i, 0, true)), [0, 1])
+    assert.deepEqual([4, 5, 6, 7, 8].filter(i => shouldWarmProjectImage(i, 6, true)), [5, 6, 7])
+})
+
+test("three distinct case studies link to current featured work; banking stays private", () => {
+    const { caseStudies, caseStudyForProject } = load("lib/case-studies.ts")
+    assert.equal(new Set(caseStudies.map(x => x.slug)).size, 3)
+    for (const study of caseStudies) assert.ok(profile.featured.some(p => p.slug === study.projectSlug))
+    const banking = caseStudyForProject("intellect-emi-platform")
+    assert.equal(banking.links.length, 0)
+    assert.equal(banking.checked, null)
+    assert.match(banking.disclosure, /Client data/)
+    assert.equal(caseStudyForProject("ChargerOS"), undefined)
+})

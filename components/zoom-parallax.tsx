@@ -2,6 +2,7 @@
 
 import { useScroll, useTransform, motion } from "framer-motion"
 import { useRef } from "react"
+import NextImage from "next/image"
 
 interface Image {
     src: string
@@ -29,9 +30,9 @@ export function ZoomParallax({ images }: ZoomParallaxProps) {
     const scales = [scale4, scale5, scale6, scale5, scale6, scale8, scale9]
 
     return (
-        <div ref={container} className="relative h-[120vh]">
+        <div ref={container} aria-hidden="true" className="relative h-[120vh]">
             <div className="sticky top-0 h-screen overflow-hidden">
-                {images.map(({ src, alt }, index) => {
+                {images.map(({ src }, index) => {
                     const scale = scales[index % scales.length]
 
                     return (
@@ -41,9 +42,12 @@ export function ZoomParallax({ images }: ZoomParallaxProps) {
                             className={`absolute top-0 flex h-full w-full items-center justify-center ${index === 1 ? "[&>div]:!-top-[18vh] [&>div]:!left-[3vw] [&>div]:!h-[13.5vh] [&>div]:!w-[15vw]" : ""} ${index === 2 ? "[&>div]:!-top-[6vh] [&>div]:!-left-[15vw] [&>div]:!h-[18vh] [&>div]:!w-[9vw]" : ""} ${index === 3 ? "[&>div]:!left-[16.5vw] [&>div]:!h-[11.25vh] [&>div]:!w-[11.25vw]" : ""} ${index === 4 ? "[&>div]:!top-[16.5vh] [&>div]:!left-[3vw] [&>div]:!h-[11.25vh] [&>div]:!w-[9vw]" : ""} ${index === 5 ? "[&>div]:!top-[16.5vh] [&>div]:!-left-[13.5vw] [&>div]:!h-[11.25vh] [&>div]:!w-[13.5vw]" : ""} ${index === 6 ? "[&>div]:!top-[13.5vh] [&>div]:!left-[15vw] [&>div]:!h-[7.5vh] [&>div]:!w-[7.5vw]" : ""} `}
                         >
                             <div className="relative h-[11.25vh] w-[11.25vw]">
-                                <img
-                                    src={src || "/placeholder.svg"}
-                                    alt={alt || `Parallax image ${index + 1}`}
+                                <NextImage
+                                    src={src}
+                                    alt=""
+                                    fill
+                                    sizes="(max-width: 767px) 30vw, 25vw"
+                                    fetchPriority="low"
                                     className="h-full w-full object-cover rounded-xl shadow-2xl"
                                 />
                             </div>

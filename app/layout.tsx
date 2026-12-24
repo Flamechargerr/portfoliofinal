@@ -5,7 +5,6 @@ import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { Roboto, Libre_Baskerville, Alex_Brush, Oswald } from "next/font/google"
 import SmoothScroll from "@/components/smooth-scroll"
-import Preloader from "@/components/preloader"
 import InteractiveBackground from "@/components/interactive-background"
 import "./globals.css"
 
@@ -138,7 +137,6 @@ export default function RootLayout({
           Skip to main content
         </a>
         <InteractiveBackground />
-        <Preloader />
         <SmoothScroll>{children}</SmoothScroll>
         <Analytics />
       </body>

@@ -5,7 +5,6 @@ import { profile, featured, credentials } from "@/lib/portfolio"
 import { useGitHub } from "@/components/github-provider"
 import { useState, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
-import { TypeAnimation } from "react-type-animation"
 import ProfileCard from "./profile-card/ProfileCard"
 import CinematicVideoBackground from "./cinematic-video-bg"
 
@@ -127,10 +126,10 @@ export default function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
           {/* Left Content */}
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={isReady ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="flex flex-col justify-center order-2 lg:order-1"
+            initial={{ x: -8 }}
+            animate={isReady ? { x: 0 } : {}}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="flex flex-col justify-center"
           >
             <div className="relative">
               {/* Top accent */}
@@ -149,9 +148,7 @@ export default function HeroSection() {
               {/* Main Title */}
               <motion.h1
                 className="text-4xl md:text-6xl lg:text-7xl font-brier uppercase tracking-tighter leading-[0.85] mb-6"
-                initial={{ opacity: 0, y: 30 }}
-                animate={isReady ? { opacity: 1, y: 0 } : {}}
-                transition={{ delay: 0.4, duration: 0.8 }}
+                initial={false}
               >
                 <span className="block text-lorenzo-accent drop-shadow-lg">
                   <TextScramble text="ANAMAY" delay={0.3} />
@@ -164,29 +161,13 @@ export default function HeroSection() {
               {/* Subtitle */}
               <motion.p
                 className="text-lg md:text-xl text-white/70 mb-10 max-w-lg font-light tracking-tight leading-relaxed"
-                initial={{ opacity: 0 }}
-                animate={isReady ? { opacity: 1 } : {}}
-                transition={{ delay: 0.6 }}
+                initial={false}
               >
-                <span className="text-lorenzo-accent font-normal tracking-wide min-h-[40px] block font-brier uppercase text-xl">
-                  <TypeAnimation
-                    sequence={[
-                      "Data Science Engineering Student",
-                      2000,
-                      "Full Stack Developer",
-                      2000,
-                      "AI/ML Enthusiast",
-                      2000,
-                      "Data Analyst",
-                      2000
-                    ]}
-                    wrapper="span"
-                    speed={50}
-                    repeat={Infinity}
-                  />
+                <span className="block font-brier text-xl font-normal text-lorenzo-accent md:text-2xl">
+                  I build analytics tools and web products.
                 </span>
-                <br />
-                <span className="text-white/50 text-base">{profile.education} • Expected {profile.graduation}</span>
+                <span className="mt-2 block text-base text-white/75">From automating banking reports to building WordForge.</span>
+                <span className="mt-2 block text-sm text-white/70">{profile.education} · Expected {profile.graduation}</span>
               </motion.p>
 
               {/* Stats Row */}
@@ -221,7 +202,7 @@ export default function HeroSection() {
                 transition={{ delay: 0.8 }}
               >
                 <motion.a
-                  href="#selected-works"
+                  href="#featured-work"
                   className="group relative px-8 py-4 bg-lorenzo-accent text-lorenzo-dark font-bold uppercase tracking-wider text-sm overflow-hidden"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -289,7 +270,7 @@ export default function HeroSection() {
 
           {/* Right Content - Visual */}
           <motion.div
-            className="flex flex-col items-center lg:items-end justify-center order-1 lg:order-2"
+            className="flex flex-col items-center lg:items-end justify-center"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={isReady ? { opacity: 1, scale: 1 } : {}}
             transition={{ duration: 1, delay: 0.2 }}

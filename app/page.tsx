@@ -9,7 +9,6 @@ import Footer from "@/components/footer"
 import CustomCursor from "@/components/custom-cursor"
 import CursorTrail from "@/components/cursor-trail"
 import GitHubActivity from "@/components/github-activity"
-import LoadingScreen from "@/components/loading-screen"
 import CurrentlyWorkingSection from "@/components/current-work-section"
 import AchievementsSection from "@/components/achievements-section"
 import FunFactsSection from "@/components/fun-facts"
@@ -21,6 +20,7 @@ import WhyWorkWithMe from "@/components/why-work-with-me"
 import SectionDivider from "@/components/section-divider"
 import SelectedWorks from "@/components/selected-works"
 import FeaturedLaptop from "@/components/featured-laptop"
+import FeaturedCaseStudies from "@/components/featured-case-studies"
 import { KeyboardShortcutsModal } from "@/components/keyboard-shortcuts"
 import HomeClientWrapper from "@/components/home-client-wrapper"
 import { GitHubProvider } from "@/components/github-provider"
@@ -67,7 +67,6 @@ export default function Home() {
   return (
     <GitHubProvider>
     <HomeClientWrapper>
-      <LoadingScreen />
       <ScrollScrubBackground />
       {/* Global Visual Effects */}
       <FloatingParticles count={15} />
@@ -95,6 +94,7 @@ export default function Home() {
       <HeroSection />
 
       <div className="relative z-10">
+        <FeaturedCaseStudies />
         {/* About Section */}
         <AboutSection />
 

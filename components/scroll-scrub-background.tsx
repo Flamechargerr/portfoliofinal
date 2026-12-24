@@ -14,49 +14,9 @@ function getFrameSrc(index: number): string {
 
 export default function ScrollScrubBackground() {
     const canvasRef = useRef<HTMLCanvasElement>(null)
-    const imagesRef = useRef<HTMLImageElement[]>([])
+    const imagesRef = useRef(new Map<number, HTMLImageElement>())
     const currentFrameRef = useRef(0)
-    const tickingRef = useRef(false)
     const [loaded, setLoaded] = useState(false)
-    const [loadProgress, setLoadProgress] = useState(0)
-    const [hasFrames, setHasFrames] = useState(true) // Detects if frames actually exist
-
-    // ─── IMAGE PRELOADING ───────────────────────────────────────────
-    useEffect(() => {
-        const images: HTMLImageElement[] = []
-        let loadedCount = 0
-        let failedCount = 0
-
-        for (let i = 0; i < TOTAL_FRAMES; i++) {
-            const img = new Image()
-            img.src = getFrameSrc(i)
-            img.onload = () => {
-                loadedCount++
-                setLoadProgress(loadedCount / TOTAL_FRAMES)
-                if (loadedCount + failedCount === TOTAL_FRAMES) {
-                    // If more than 50% of frames failed to load, we assume directory is missing
-                    if (failedCount > TOTAL_FRAMES * 0.5) {
-                        setHasFrames(false)
-                    } else {
-                        setLoaded(true)
-                    }
-                }
-            }
-            img.onerror = () => {
-                failedCount++
-                setLoadProgress((loadedCount + failedCount) / TOTAL_FRAMES)
-                if (loadedCount + failedCount === TOTAL_FRAMES) {
-                    if (failedCount > TOTAL_FRAMES * 0.5) {
-                        setHasFrames(false)
-                    } else {
-                        setLoaded(true)
-                    }
-                }
-            }
-            images[i] = img
-        }
-        imagesRef.current = images
-    }, [])
 
     // ─── CANVAS DRAW FRAME ──────────────────────────────────────────
     const drawFrame = useCallback((frameIndex: number) => {
@@ -65,7 +25,10 @@ export default function ScrollScrubBackground() {
         const ctx = canvas.getContext("2d")
         if (!ctx) return
 
-        const img = imagesRef.current[frameIndex]
+        const images = imagesRef.current
+        const nearest = [...images.keys()].reduce((best, index) =>
+            Math.abs(index - frameIndex) < Math.abs(best - frameIndex) ? index : best, -Infinity)
+        const img = images.get(nearest)
         if (!img || !img.complete || !img.naturalWidth) return
 
         const dpr = window.devicePixelRatio || 1
@@ -75,8 +38,8 @@ export default function ScrollScrubBackground() {
         if (canvas.width !== rect.width * dpr || canvas.height !== rect.height * dpr) {
             canvas.width = rect.width * dpr
             canvas.height = rect.height * dpr
-            ctx.scale(dpr, dpr)
         }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
         ctx.clearRect(0, 0, rect.width, rect.height)
 
@@ -102,7 +65,7 @@ export default function ScrollScrubBackground() {
 
     // ─── FALLBACK ANIMATION (RUNS WHEN FRAMES ARE MISSING) ───────────
     useEffect(() => {
-        if (hasFrames && loaded) return // Use frame scrubbing instead
+        if (loaded || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
         const canvas = canvasRef.current
         if (!canvas) return
@@ -188,59 +151,101 @@ export default function ScrollScrubBackground() {
             window.removeEventListener("resize", resizeCanvas)
             cancelAnimationFrame(animationId)
         }
-    }, [loaded, hasFrames])
+    }, [loaded])
 
-    // ─── SCROLL SCRUBBING LISTENER ──────────────────────────────────
+    // Load just the nearby decorative frames, at low priority. Fast scrolls skip
+    // intermediate downloads instead of queueing the entire animation on entry.
     useEffect(() => {
-        if (!loaded || !hasFrames) return
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+        const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+        if (connection?.saveData) return
+        const cache = imagesRef.current
+        const pending = new Map<number, HTMLImageElement>()
+        const failed = new Set<number>()
+        let direction = 1
+        let timer: ReturnType<typeof setTimeout> | undefined
+        let animation = 0
+        let disposed = false
+        let firstFrame = true
 
-        // Render first frame immediately
-        drawFrame(0)
-
-        const handleScroll = () => {
-            if (tickingRef.current) return
-            tickingRef.current = true
-
-            requestAnimationFrame(() => {
-                const scrollTop = window.scrollY || document.documentElement.scrollTop
-                const documentHeight = document.documentElement.scrollHeight
-                const windowHeight = window.innerHeight
-                
-                const scrollableHeight = documentHeight - windowHeight
-                const progress = scrollableHeight > 0 ? Math.min(1, Math.max(0, scrollTop / scrollableHeight)) : 0
-
-                // Map progress to frame index
-                const frameIndex = Math.min(TOTAL_FRAMES - 1, Math.floor(progress * TOTAL_FRAMES))
-
-                if (frameIndex !== currentFrameRef.current) {
-                    currentFrameRef.current = frameIndex
-                    drawFrame(frameIndex)
+        const pump = () => {
+            if (disposed || document.hidden) return
+            const step = window.innerWidth < 768 ? 4 : 1
+            const target = Math.floor(currentFrameRef.current / step) * step
+            const wanted = [target, target + direction * step, target - direction * step]
+            for (const index of wanted) {
+                if (pending.size >= 2) break
+                if (index < 0 || index >= TOTAL_FRAMES || cache.has(index) || pending.has(index) || failed.has(index)) continue
+                const img = new Image()
+                img.fetchPriority = "low"
+                img.decoding = "async"
+                pending.set(index, img)
+                const complete = (ok: boolean) => {
+                    pending.delete(index)
+                    if (disposed) return
+                    if (ok) {
+                        cache.set(index, img)
+                        if (cache.size > 24) {
+                            const farthest = [...cache.keys()].sort((a, b) =>
+                                Math.abs(b - currentFrameRef.current) - Math.abs(a - currentFrameRef.current))[0]
+                            cache.delete(farthest)
+                        }
+                        if (firstFrame) {
+                            firstFrame = false
+                            setLoaded(true)
+                        }
+                        cancelAnimationFrame(animation)
+                        animation = requestAnimationFrame(() => drawFrame(currentFrameRef.current))
+                    } else {
+                        failed.add(index)
+                    }
+                    if (!timer) pump()
                 }
-
-                tickingRef.current = false
-            })
+                img.onload = () => complete(true)
+                img.onerror = () => complete(false)
+                img.src = getFrameSrc(index)
+            }
         }
 
-        window.addEventListener("scroll", handleScroll, { passive: true })
-        handleScroll()
-
-        return () => window.removeEventListener("scroll", handleScroll)
-    }, [loaded, hasFrames, drawFrame])
-
-    // Resize Handler
-    useEffect(() => {
-        const handleResize = () => {
-            if (loaded && hasFrames) drawFrame(currentFrameRef.current)
+        const update = () => {
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight
+            const progress = height > 0 ? Math.max(0, Math.min(1, scrollY / height)) : 0
+            const index = Math.min(TOTAL_FRAMES - 1, Math.floor(progress * TOTAL_FRAMES))
+            if (index !== currentFrameRef.current) direction = index > currentFrameRef.current ? 1 : -1
+            currentFrameRef.current = index
+            cancelAnimationFrame(animation)
+            animation = requestAnimationFrame(() => drawFrame(index))
+            clearTimeout(timer)
+            timer = setTimeout(() => { timer = undefined; pump() }, 100)
         }
-        window.addEventListener("resize", handleResize)
-        return () => window.removeEventListener("resize", handleResize)
-    }, [loaded, hasFrames, drawFrame])
+
+        if (document.readyState === "complete") update()
+        else window.addEventListener("load", update, { once: true })
+        window.addEventListener("scroll", update, { passive: true })
+        window.addEventListener("resize", update)
+        document.addEventListener("visibilitychange", update)
+        return () => {
+            disposed = true
+            window.removeEventListener("load", update)
+            window.removeEventListener("scroll", update)
+            window.removeEventListener("resize", update)
+            document.removeEventListener("visibilitychange", update)
+            clearTimeout(timer)
+            cancelAnimationFrame(animation)
+            for (const img of pending.values()) {
+                img.onload = null
+                img.onerror = null
+            }
+            cache.clear()
+        }
+    }, [drawFrame])
 
     return (
         <>
             {/* The global background canvas */}
             <canvas
                 ref={canvasRef}
+                aria-hidden="true"
                 className="fixed inset-0 w-full h-full z-0 pointer-events-none object-cover transition-opacity duration-700"
                 style={{
                     opacity: 0.28,
@@ -256,16 +261,6 @@ export default function ScrollScrubBackground() {
                 }}
             />
 
-            {/* Preloader overlay while files are loading */}
-            {hasFrames && !loaded && (
-                <div className="fixed bottom-6 right-6 z-[200] flex items-center gap-3 bg-black/80 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 text-white font-mono text-[9px] tracking-wider select-none">
-                    <span className="relative flex h-1.5 w-1.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c8f550]/60 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#c8f550]"></span>
-                    </span>
-                    SYNCING VEO CORE // {Math.round(loadProgress * 100)}%
-                </div>
-            )}
         </>
     )
 }

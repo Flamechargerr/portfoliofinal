@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { blogPosts } from '@/lib/blog-data'
+import { caseStudies } from '@/lib/case-studies'
 
 export default function sitemap(): MetadataRoute.Sitemap {
     const baseUrl = 'https://anamay.vercel.app'
@@ -28,5 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.6,
     }))
 
-    return [...staticPages, ...blogPages]
+    const caseStudyPages = caseStudies.map(({ slug }) => ({ url: `${baseUrl}/work/${slug}` }))
+
+    return [...staticPages, ...caseStudyPages, ...blogPages]
 }

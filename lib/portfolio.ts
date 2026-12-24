@@ -159,6 +159,7 @@ export const careerText = timeline.map(t => `${t.title}, ${t.organization} (${t.
 export const trainingText = [...credentials, ...simulations].map(c => `${c.title} (${c.event}, ${c.date})`).join(", ")
 
 interface Project {
+    slug: string
     id: string
     title: string
     category: string
@@ -174,7 +175,7 @@ interface Project {
 }
 
 // Static map of repo name → display info (description, image, category, year)
-const projects: Record<string, Omit<Project, "id">> = {
+const projects: Record<string, Omit<Project, "id" | "slug">> = {
     "ChargerOS": {
         title: "ChargerOS",
         category: "Web OS & Emulator",
@@ -253,7 +254,8 @@ export const featured = Object.entries(projects).map(([slug, project], i) => ({
 
 export function projectCards(stats: Snapshot["stats"]): Project[] {
     const live = new Map(stats?.projects.map(repo => [repo.name.toLowerCase(), repo]))
-    return featured.map(({ slug, ...project }) => {
+    return featured.map((project) => {
+        const { slug } = project
         if (project.caseStudy) return project
         const repo = live.get(slug.toLowerCase())
         return {

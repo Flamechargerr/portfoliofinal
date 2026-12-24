@@ -14,3 +14,7 @@ export function scrollForProject(index: number, sectionHeight: number, viewportH
     const progress = Math.min(count - 1, Math.max(0, index)) / (count - 1)
     return progress * travel(sectionHeight, viewportHeight)
 }
+
+export function shouldWarmProjectImage(index: number, active: number, approached: boolean) {
+    return approached && Math.abs(index - active) <= 1
+}

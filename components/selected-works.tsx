@@ -1,11 +1,13 @@
 "use client"
 
 import { featured, projectCards } from "@/lib/portfolio"
-import { projectAtScroll, scrollForProject } from "@/lib/project-navigation"
+import { projectAtScroll, scrollForProject, shouldWarmProjectImage } from "@/lib/project-navigation"
 import { useGitHub } from "@/components/github-provider"
 import React, { useRef, useEffect, useState } from "react"
 import { motion, useScroll, useTransform, useSpring } from "framer-motion"
-import Image from "next/image"
+import Link from "next/link"
+import { caseStudyForProject } from "@/lib/case-studies"
+import ProjectArtwork from "./project-artwork"
 
 import { ZoomParallax } from "./zoom-parallax"
 
@@ -18,6 +20,19 @@ export default function SelectedWorks() {
     const containerRef = useRef<HTMLDivElement>(null)
     const projects = projectCards(useGitHub()?.stats ?? null)
     const [currentSlide, setCurrentSlide] = useState(0)
+    const [approached, setApproached] = useState(false)
+
+    useEffect(() => {
+        const container = containerRef.current
+        if (!container || typeof IntersectionObserver === "undefined") return
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return
+            setApproached(true)
+            observer.disconnect()
+        }, { rootMargin: "900px 0px" })
+        observer.observe(container)
+        return () => observer.disconnect()
+    }, [])
 
     const scrollToSlide = (index: number) => {
         if (!containerRef.current) return
@@ -80,7 +95,7 @@ export default function SelectedWorks() {
             <section
                 ref={containerRef}
                 id="selected-works"
-                className="relative bg-transparent"
+                className="relative bg-transparent" data-project-approached={approached}
                 style={{ height: `${projects.length * 100}vh` }}
             >
                 {/* Sticky container */}
@@ -92,27 +107,25 @@ export default function SelectedWorks() {
                     </div>
 
                     <motion.div style={{ x, width: `${projects.length * 100}vw` }} className="flex h-screen">
-                        {projects.map((project, index) => (
-                            <div
+                        {projects.map((project, index) => {
+                            const study = caseStudyForProject(project.slug)
+                            return (
+                            <div data-project-slug={project.slug} inert={index !== currentSlide}
                                 key={project.id}
                                 className="relative w-screen h-screen flex-shrink-0 flex items-center justify-center p-4 md:p-8"
                             >
                                 <div className="relative w-[90vw] h-[70vh] md:w-[75vw] md:h-[75vh] rounded-3xl overflow-hidden group border border-white/15 shadow-[0_0_50px_rgba(0,0,0,0.8)] backdrop-blur-md bg-[#222415]/75">
                                     {project.image ? (
-                                        <motion.div className="relative h-[56%] w-full md:h-full">
-                                            <Image
-                                                src={project.image}
-                                                alt={project.imageAlt ?? project.title}
-                                                fill
-                                                sizes="(max-width: 767px) 90vw, 75vw"
-                                                className="object-contain object-top md:object-cover md:object-center group-hover:scale-105 transition-transform duration-[1.5s] ease-[cubic-bezier(0.25,1,0.5,1)]"
-                                            />
-                                        </motion.div>
+                                        <ProjectArtwork
+                                            src={project.image}
+                                            alt={project.imageAlt ?? project.title}
+                                            warm={shouldWarmProjectImage(index, currentSlide, approached)}
+                                        />
                                     ) : <p className="absolute left-6 top-10 z-[1] font-mono text-xs uppercase tracking-widest text-lorenzo-accent/80 md:left-12">
                                         {project.liveUrl ? "Event case study" : "Internal work · No public screenshot"}
                                     </p>}
 
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-transparent pointer-events-none" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent pointer-events-none" />
 
                                     <div className="absolute bottom-0 left-0 w-full p-6 md:p-10 lg:p-12 flex flex-col items-start justify-end pointer-events-auto">
 
@@ -137,18 +150,21 @@ export default function SelectedWorks() {
                                         </div>
 
                                         {/* Title */}
-                                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-brier leading-[0.9] tracking-tighter text-white uppercase mb-4 drop-shadow-2xl md:mix-blend-overlay">
+                                        <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-brier leading-none tracking-tighter text-white uppercase mb-3 drop-shadow-lg">
                                             {project.title}
                                         </h2>
 
                                         {/* Description and Actions */}
-                                        <div className="w-full flex flex-col md:flex-row md:items-end justify-between gap-6 md:gap-10">
+                                        <div className="w-full flex flex-col md:flex-row md:items-end justify-between gap-3 md:gap-10">
                                             <p className="text-xs md:text-base text-lorenzo-light/80 max-w-xl font-light leading-relaxed">
                                                 {project.description}
                                             </p>
 
-                                            <div className="flex flex-wrap items-center gap-3 shrink-0">
-                                                {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="group relative px-3 md:px-6 py-3 overflow-hidden rounded-full bg-lorenzo-accent text-lorenzo-dark font-bold font-roboto uppercase text-xs md:text-sm tracking-widest transition-transform hover:scale-105">
+                                            <div className="flex flex-wrap items-center gap-2 lg:gap-3">
+                                                {study && <Link href={`/work/${study.slug}`} prefetch={false} className="inline-flex min-h-11 items-center rounded-full bg-lorenzo-accent px-3 md:px-5 text-lorenzo-dark font-bold uppercase text-xs tracking-wider hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                                                    Case study <span className="ml-1" aria-hidden="true">→</span>
+                                                </Link>}
+                                                {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className={`group relative inline-flex min-h-11 items-center px-3 md:px-5 py-2 overflow-hidden rounded-full font-bold font-roboto uppercase text-xs tracking-wider transition-transform hover:scale-105 ${study ? "border border-white/30 bg-black/30 text-white" : "bg-lorenzo-accent text-lorenzo-dark"}`}>
                                                         <span className="relative z-10 flex items-center gap-2">
                                                             View on GitHub
                                                             <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -169,7 +185,8 @@ export default function SelectedWorks() {
                                     </div>
                                 </div>
                             </div>
-                        ))}
+                            )
+                        })}
                     </motion.div>
 
                     {/* Carousel Navigation Controls */}
@@ -177,7 +194,7 @@ export default function SelectedWorks() {
                         <button
                             onClick={() => currentSlide > 0 && scrollToSlide(currentSlide - 1)}
                             disabled={currentSlide === 0}
-                            className="p-1 text-white hover:text-lorenzo-accent disabled:opacity-30 disabled:hover:text-white transition-colors"
+                            className="flex size-11 items-center justify-center rounded-full text-white hover:text-lorenzo-accent focus-visible:outline focus-visible:outline-lorenzo-accent disabled:opacity-30 disabled:hover:text-white transition-colors"
                             aria-label="Previous Project"
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -185,7 +202,7 @@ export default function SelectedWorks() {
                             </svg>
                         </button>
                         
-                        <div className="text-xs font-mono text-white/50 tracking-wider select-none">
+                        <div aria-live="polite" className="text-xs font-mono text-white/75 tracking-wider select-none">
                             <span className="text-lorenzo-accent font-bold">{(currentSlide + 1).toString().padStart(2, '0')}</span>
                             <span className="mx-1">/</span>
                             <span>{projects.length.toString().padStart(2, '0')}</span>
@@ -194,7 +211,7 @@ export default function SelectedWorks() {
                         <button
                             onClick={() => currentSlide < projects.length - 1 && scrollToSlide(currentSlide + 1)}
                             disabled={currentSlide === projects.length - 1}
-                            className="p-1 text-white hover:text-lorenzo-accent disabled:opacity-30 disabled:hover:text-white transition-colors"
+                            className="flex size-11 items-center justify-center rounded-full text-white hover:text-lorenzo-accent focus-visible:outline focus-visible:outline-lorenzo-accent disabled:opacity-30 disabled:hover:text-white transition-colors"
                             aria-label="Next Project"
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
