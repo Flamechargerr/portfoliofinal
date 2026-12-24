@@ -39,6 +39,7 @@ const oswald = Oswald({
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.site),
+  verification: { google: "XHb1kacxeFaEsFUG3LgwIEC62XCD9ytgLZc0Vb23gMg" },
   title: `Anamay Tripathy - ${profile.focus}`,
   description: bio,
   keywords: ["Anamay Tripathy", "Data Science", "Full Stack Developer", "MIT Manipal", "Portfolio", "React", "Node.js", "Python", "Machine Learning"],
