@@ -21,6 +21,7 @@ import SectionDivider from "@/components/section-divider"
 import SelectedWorks from "@/components/selected-works"
 import FeaturedLaptop from "@/components/featured-laptop"
 import FeaturedCaseStudies from "@/components/featured-case-studies"
+import ResearchSection from "@/components/research-section"
 import { KeyboardShortcutsModal } from "@/components/keyboard-shortcuts"
 import HomeClientWrapper from "@/components/home-client-wrapper"
 import { GitHubProvider } from "@/components/github-provider"
@@ -95,6 +96,7 @@ export default function Home() {
 
       <div className="relative z-10">
         <FeaturedCaseStudies />
+        <ResearchSection />
         {/* About Section */}
         <AboutSection />
 

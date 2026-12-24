@@ -31,5 +31,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     const caseStudyPages = caseStudies.map(({ slug }) => ({ url: `${baseUrl}/work/${slug}` }))
 
-    return [...staticPages, ...caseStudyPages, ...blogPages]
+    return [...staticPages, { url: `${baseUrl}/research` }, ...caseStudyPages, ...blogPages]
 }
