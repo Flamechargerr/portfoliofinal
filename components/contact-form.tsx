@@ -64,7 +64,7 @@ export default function ContactForm() {
             const data = await response.json().catch(() => null)
             if (!response.ok || data?.success !== true) {
                 setShowEmailFallback(response.status !== 400)
-                toast.error(response.status === 400 ? (data?.error || "Please check the form.") : "Message not submitted. You can still email me directly.")
+                toast.error(response.status === 400 ? (data?.error || "Please check the form.") : "Delivery couldn’t be confirmed. You can email me directly.")
                 return
             }
 
@@ -85,7 +85,7 @@ export default function ContactForm() {
             setFormData({ name: "", email: "", subject: "", message: "" })
         } catch {
             setShowEmailFallback(true)
-            toast.error("Message not submitted. You can still email me directly.", {
+            toast.error("Delivery couldn’t be confirmed. You can email me directly.", {
                 style: {
                     background: "#1b1c11",
                     color: "#ff4444",
@@ -336,10 +336,11 @@ export default function ContactForm() {
                                     </>
                                 )}
                             </motion.button>
+                            <p className="text-xs text-lorenzo-light/70">Form messages are forwarded by <a className="underline" href="https://formsubmit.co/documentation" target="_blank" rel="noreferrer">FormSubmit</a>. Prefer not to use it? <a className="underline" href={contactDraft(profile.email, formData)}>Email me directly</a>.</p>
                             {submitted && <p role="status" className="text-sm text-lorenzo-accent">Message submitted. Thanks for reaching out!</p>}
                             {showEmailFallback && (
                                 <div aria-live="polite" className="text-sm text-lorenzo-light">
-                                    <p>Your message is still here. You can retry or email me directly.</p>
+                                    <p>Your text is still here. If it’s urgent, email me directly rather than submitting again.</p>
                                     <a href={contactDraft(profile.email, formData)} className="mt-2 inline-block underline text-lorenzo-accent">Open an email draft</a>
                                 </div>
                             )}
