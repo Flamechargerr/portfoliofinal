@@ -3,7 +3,7 @@
 import { profile } from "@/lib/portfolio"
 import { useState, useRef, useMemo } from "react"
 import { motion, useInView } from "framer-motion"
-import { contactDraft, contactTopics } from "@/lib/contact-delivery"
+import { contactDraft, contactTopics, submitContact } from "@/lib/contact-delivery"
 import toast, { Toaster } from "react-hot-toast"
 
 // Email validation regex
@@ -11,6 +11,7 @@ const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function ContactForm() {
     const formRef = useRef<HTMLFormElement>(null)
+    const submissionInFlight = useRef(false)
     const sectionRef = useRef<HTMLElement>(null)
     const isInView = useInView(sectionRef, { once: true, amount: 0.3 })
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -41,34 +42,25 @@ export default function ContactForm() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (isSubmitting) return
+        if (submissionInFlight.current) return
+        submissionInFlight.current = true
         setIsSubmitting(true)
         setSubmitted(false)
         setShowEmailFallback(false)
 
         try {
-            const response = await fetch('/api/contact', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    name: formData.name,
-                    email: formData.email,
-                    subject: formData.subject,
-                    message: formData.message,
-                    website: new FormData(e.currentTarget as HTMLFormElement).get('website'),
-                }),
+            const result = await submitContact({
+                ...formData,
+                website: String(new FormData(e.currentTarget as HTMLFormElement).get("website") ?? ""),
             })
 
-            const data = await response.json().catch(() => null)
-            if (!response.ok || data?.success !== true) {
-                setShowEmailFallback(response.status !== 400)
-                toast.error(response.status === 400 ? (data?.error || "Please check the form.") : "Delivery couldn’t be confirmed. You can email me directly.")
+            if (result !== "submitted") {
+                setShowEmailFallback(result === "unconfirmed")
+                toast.error(result === "invalid" ? "Please check the form." : "Delivery couldn’t be confirmed. You can email me directly.")
                 return
             }
 
-            toast.success(data.message || "Message submitted.", {
+            toast.success("Message submitted.", {
                 style: {
                     background: "#1b1c11",
                     color: "#c8f550",
@@ -93,6 +85,7 @@ export default function ContactForm() {
                 },
             })
         } finally {
+            submissionInFlight.current = false
             setIsSubmitting(false)
         }
     }

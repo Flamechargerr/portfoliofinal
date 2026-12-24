@@ -1,12 +1,7 @@
-import { createContactHandler } from "@/lib/contact-delivery"
-
-export const maxDuration = 30
-
-export const POST = createContactHandler({
-  recipient: "tripathy.anamay23@gmail.com",
-  siteOrigin: "https://anamay.vercel.app",
-  // Vercel populates this header with the client's address; never trust it elsewhere.
-  clientKey: (request) => process.env.VERCEL === "1"
-    ? request.headers.get("x-vercel-forwarded-for")?.trim().slice(0, 64) || "unknown"
-    : "local",
-})
+// Stale clients get the direct-email fallback, not an attempt through the retired relay.
+export function POST() {
+  return Response.json(
+    { error: "This version of the form is out of date. You can email me directly.", fallback: true },
+    { status: 410, headers: { "Cache-Control": "no-store" } },
+  )
+}

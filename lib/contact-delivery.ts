@@ -10,16 +10,8 @@ export const contactTopics = {
 
 type ContactTopic = keyof typeof contactTopics
 type Fields = { name: string; email: string; subject: string; message: string }
-type ContactOptions = { recipient: string; siteOrigin: string; clientKey?: (request: Request) => string }
-const attemptWindowMs = 10 * 60_000
-const attemptLimit = 5
-const requestLimit = 16_384
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const res = (status: number, data: object) => Response.json(data, {
-  status,
-  headers: { "Cache-Control": "no-store" },
-})
-const fallback = () => res(503, { error: "Delivery couldn’t be confirmed. You can email me directly.", fallback: true })
+const relayURL = "https://formsubmit.co/ajax/tripathy.anamay23@gmail.com"
 
 export function contactDraft(recipient: string, fields: Fields) {
   const topic = Object.hasOwn(contactTopics, fields.subject)
@@ -30,83 +22,44 @@ export function contactDraft(recipient: string, fields: Fields) {
   return "mailto:" + recipient + "?subject=" + encodeURIComponent(topic) + "&body=" + encodeURIComponent(body.toWellFormed())
 }
 
-export function createContactHandler(options: ContactOptions, send: typeof fetch = fetch) {
-  // Best-effort protection per warm instance, in addition to the provider's spam controls.
-  const attempts = new Map<string, number>()
-  let windowEnds = 0
-  function canSend(request: Request) {
-    const now = Date.now()
-    if (now >= windowEnds) {
-      attempts.clear()
-      windowEnds = now + attemptWindowMs
-    }
-    const key = options.clientKey?.(request) || "unknown"
-    const count = attempts.get(key) || 0
-    if (count >= attemptLimit || (!count && attempts.size >= 256)) return false
-    attempts.set(key, count + 1)
-    return true
+export async function submitContact(
+  fields: Fields & { website: string },
+  send: typeof fetch = fetch,
+): Promise<"submitted" | "invalid" | "unconfirmed"> {
+  const { name, email, subject, message } = {
+    name: fields.name.trim(),
+    email: fields.email.trim(),
+    subject: fields.subject,
+    message: fields.message.trim(),
+  }
+  if (fields.website.trim() || name.length < 2 || name.length > 100 || /[\r\n]/.test(name)
+    || email.length > 254 || !emailPattern.test(email)
+    || message.length < 10 || message.length > 1000 || !Object.hasOwn(contactTopics, subject)) {
+    return "invalid"
   }
 
-  return async function POST(request: Request) {
-    if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || "")) {
-      return res(415, { error: "Use the contact form to submit your message." })
-    }
-    if (request.headers.get("sec-fetch-site") === "cross-site") {
-      return res(403, { error: "Open the portfolio to use its contact form." })
-    }
-    let fields: Record<string, unknown>
-    try {
-      if (Number(request.headers.get("content-length")) > requestLimit) {
-        return res(413, { error: "This message is too large." })
-      }
-      const text = await request.text()
-      if (text.length > requestLimit) return res(413, { error: "This message is too large." })
-      const json: unknown = JSON.parse(text)
-      if (!json || typeof json !== "object" || Array.isArray(json)) throw new Error()
-      fields = json as Record<string, unknown>
-    } catch {
-      return res(400, { error: "Please check the form and try again." })
-    }
-    if (typeof fields.website === "string" && fields.website.trim()) {
-      return res(400, { error: "Please check the form and try again." })
-    }
-    const read = (key: string) => typeof fields[key] === "string" ? fields[key].trim() : ""
-    const name = read("name")
-    const email = read("email")
-    const message = read("message")
-    const subject = read("subject")
-    if (name.length < 2 || name.length > 100 || /[\r\n]/.test(name) || email.length > 254 || !emailPattern.test(email)
-      || message.length < 10 || message.length > 1000 || !Object.hasOwn(contactTopics, subject)) {
-      return res(400, { error: "Enter a name, valid email, topic and a message of 10–1,000 characters." })
-    }
-    if (!canSend(request)) {
-      return res(429, { error: "Too many attempts. You can email me directly.", fallback: true })
-    }
-    try {
-      const result = await send("https://formsubmit.co/ajax/" + options.recipient, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          Origin: options.siteOrigin,
-          Referer: options.siteOrigin + "/",
-        },
-        signal: AbortSignal.timeout(24_000),
-        redirect: "error",
-        body: JSON.stringify({
-          name, email, message,
-          _subject: "Portfolio: " + contactTopics[subject as ContactTopic],
-        }),
-      })
-      const payload = await result.json().catch(() => null)
-      if (!result.ok || (payload?.success !== true && payload?.success !== "true")) {
-        console.warn("Portfolio contact relay did not confirm submission", { status: result.status })
-        return fallback()
-      }
-      return res(200, { success: true, message: "Message submitted. Thanks for reaching out!" })
-    } catch {
-      console.warn("Portfolio contact relay did not respond")
-      return fallback()
-    }
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 25_000)
+  try {
+    const response = await send(relayURL, {
+      method: "POST",
+      mode: "cors",
+      credentials: "omit",
+      referrerPolicy: "origin",
+      redirect: "error",
+      signal: controller.signal,
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name, email, message,
+        _subject: "Portfolio: " + contactTopics[subject as ContactTopic],
+      }),
+    })
+    if (!response.ok) return "unconfirmed"
+    const payload = await response.json()
+    return payload?.success === true || payload?.success === "true" ? "submitted" : "unconfirmed"
+  } catch {
+    return "unconfirmed"
+  } finally {
+    clearTimeout(timer)
   }
 }
